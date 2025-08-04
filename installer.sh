@@ -96,7 +96,7 @@ menus. Use TAB to switch between buttons and ENTER to select.${RESET}"
 MENUSIZE=(14 60 0)
 INPUTSIZE=(8 60)
 MSGBOXSIZE=(8 70)
-IFS=" " read -r -a YESNOSIZE <<< "${INPUTSIZE[*]}"
+IFS=" " read -r -a YESNOSIZE <<<"${INPUTSIZE[*]}"
 WIDGET_SIZE="10 70"
 
 DIALOG() {
@@ -141,84 +141,84 @@ get_option() {
 # ISO-639 language names for locales
 iso639_language() {
     case "$1" in
-    aa)  echo "Afar" ;;
-    af)  echo "Afrikaans" ;;
-    an)  echo "Aragonese" ;;
-    ar)  echo "Arabic" ;;
+    aa) echo "Afar" ;;
+    af) echo "Afrikaans" ;;
+    an) echo "Aragonese" ;;
+    ar) echo "Arabic" ;;
     ast) echo "Asturian" ;;
-    be)  echo "Belgian" ;;
-    bg)  echo "Bulgarian" ;;
+    be) echo "Belgian" ;;
+    bg) echo "Bulgarian" ;;
     bhb) echo "Bhili" ;;
-    br)  echo "Breton" ;;
-    bs)  echo "Bosnian" ;;
-    ca)  echo "Catalan" ;;
-    cs)  echo "Czech" ;;
-    cy)  echo "Welsh" ;;
-    da)  echo "Danish" ;;
-    de)  echo "German" ;;
-    el)  echo "Greek" ;;
-    en)  echo "English" ;;
-    es)  echo "Spanish" ;;
-    et)  echo "Estonian" ;;
-    eu)  echo "Basque" ;;
-    fi)  echo "Finnish" ;;
-    fo)  echo "Faroese" ;;
-    fr)  echo "French" ;;
-    ga)  echo "Irish" ;;
-    gd)  echo "Scottish Gaelic" ;;
-    gl)  echo "Galician" ;;
-    gv)  echo "Manx" ;;
-    he)  echo "Hebrew" ;;
-    hr)  echo "Croatian" ;;
+    br) echo "Breton" ;;
+    bs) echo "Bosnian" ;;
+    ca) echo "Catalan" ;;
+    cs) echo "Czech" ;;
+    cy) echo "Welsh" ;;
+    da) echo "Danish" ;;
+    de) echo "German" ;;
+    el) echo "Greek" ;;
+    en) echo "English" ;;
+    es) echo "Spanish" ;;
+    et) echo "Estonian" ;;
+    eu) echo "Basque" ;;
+    fi) echo "Finnish" ;;
+    fo) echo "Faroese" ;;
+    fr) echo "French" ;;
+    ga) echo "Irish" ;;
+    gd) echo "Scottish Gaelic" ;;
+    gl) echo "Galician" ;;
+    gv) echo "Manx" ;;
+    he) echo "Hebrew" ;;
+    hr) echo "Croatian" ;;
     hsb) echo "Upper Sorbian" ;;
-    hu)  echo "Hungarian" ;;
-    id)  echo "Indonesian" ;;
-    is)  echo "Icelandic" ;;
-    it)  echo "Italian" ;;
-    iw)  echo "Hebrew" ;;
-    ja)  echo "Japanese" ;;
-    ka)  echo "Georgian" ;;
-    kk)  echo "Kazakh" ;;
-    kl)  echo "Kalaallisut" ;;
-    ko)  echo "Korean" ;;
-    ku)  echo "Kurdish" ;;
-    kw)  echo "Cornish" ;;
-    lg)  echo "Ganda" ;;
-    lt)  echo "Lithuanian" ;;
-    lv)  echo "Latvian" ;;
-    mg)  echo "Malagasy" ;;
-    mi)  echo "Maori" ;;
-    mk)  echo "Macedonian" ;;
-    ms)  echo "Malay" ;;
-    mt)  echo "Maltese" ;;
-    nb)  echo "Norwegian Bokmål" ;;
-    nl)  echo "Dutch" ;;
-    nn)  echo "Norwegian Nynorsk" ;;
-    oc)  echo "Occitan" ;;
-    om)  echo "Oromo" ;;
-    pl)  echo "Polish" ;;
-    pt)  echo "Portugese" ;;
-    ro)  echo "Romanian" ;;
-    ru)  echo "Russian" ;;
-    sk)  echo "Slovak" ;;
-    sl)  echo "Slovenian" ;;
-    so)  echo "Somali" ;;
-    sq)  echo "Albanian" ;;
-    st)  echo "Southern Sotho" ;;
-    sv)  echo "Swedish" ;;
+    hu) echo "Hungarian" ;;
+    id) echo "Indonesian" ;;
+    is) echo "Icelandic" ;;
+    it) echo "Italian" ;;
+    iw) echo "Hebrew" ;;
+    ja) echo "Japanese" ;;
+    ka) echo "Georgian" ;;
+    kk) echo "Kazakh" ;;
+    kl) echo "Kalaallisut" ;;
+    ko) echo "Korean" ;;
+    ku) echo "Kurdish" ;;
+    kw) echo "Cornish" ;;
+    lg) echo "Ganda" ;;
+    lt) echo "Lithuanian" ;;
+    lv) echo "Latvian" ;;
+    mg) echo "Malagasy" ;;
+    mi) echo "Maori" ;;
+    mk) echo "Macedonian" ;;
+    ms) echo "Malay" ;;
+    mt) echo "Maltese" ;;
+    nb) echo "Norwegian Bokmål" ;;
+    nl) echo "Dutch" ;;
+    nn) echo "Norwegian Nynorsk" ;;
+    oc) echo "Occitan" ;;
+    om) echo "Oromo" ;;
+    pl) echo "Polish" ;;
+    pt) echo "Portugese" ;;
+    ro) echo "Romanian" ;;
+    ru) echo "Russian" ;;
+    sk) echo "Slovak" ;;
+    sl) echo "Slovenian" ;;
+    so) echo "Somali" ;;
+    sq) echo "Albanian" ;;
+    st) echo "Southern Sotho" ;;
+    sv) echo "Swedish" ;;
     tcy) echo "Tulu" ;;
-    tg)  echo "Tajik" ;;
-    th)  echo "Thai" ;;
-    tl)  echo "Tagalog" ;;
-    tr)  echo "Turkish" ;;
-    uk)  echo "Ukrainian" ;;
-    uz)  echo "Uzbek" ;;
-    wa)  echo "Walloon" ;;
-    xh)  echo "Xhosa" ;;
-    yi)  echo "Yiddish" ;;
-    zh)  echo "Chinese" ;;
-    zu)  echo "Zulu" ;;
-    *)   echo "$1" ;;
+    tg) echo "Tajik" ;;
+    th) echo "Thai" ;;
+    tl) echo "Tagalog" ;;
+    tr) echo "Turkish" ;;
+    uk) echo "Ukrainian" ;;
+    uz) echo "Uzbek" ;;
+    wa) echo "Walloon" ;;
+    xh) echo "Xhosa" ;;
+    yi) echo "Yiddish" ;;
+    zh) echo "Chinese" ;;
+    zu) echo "Zulu" ;;
+    *) echo "$1" ;;
     esac
 }
 
@@ -330,7 +330,7 @@ iso3166_country() {
     YE) echo "Yemen" ;;
     ZA) echo "South Africa" ;;
     ZW) echo "Zimbabwe" ;;
-    *)  echo "$1" ;;
+    *) echo "$1" ;;
     esac
 }
 
@@ -374,7 +374,7 @@ get_partfs() {
     local part="$1"
     local default="${2:-none}"
     local fstype
-    fstype=$(grep "MOUNTPOINT ${part} " "$CONF_FILE"|awk '{print $3}')
+    fstype=$(grep "MOUNTPOINT ${part} " "$CONF_FILE" | awk '{print $3}')
     echo "${fstype:-$default}"
 }
 
@@ -390,11 +390,11 @@ show_partitions() {
         for p in /sys/block/"$disk"/"$disk"*; do
             if [ -d $p ]; then
                 part=$(basename $p)
-                fstype=$(lsblk -nfr /dev/$part|awk '{print $2}'|head -1)
+                fstype=$(lsblk -nfr /dev/$part | awk '{print $2}' | head -1)
                 [ "$fstype" = "iso9660" ] && continue
                 [ "$fstype" = "crypto_LUKS" ] && continue
                 [ "$fstype" = "LVM2_member" ] && continue
-                fssize=$(lsblk -nr /dev/$part|awk '{print $4}'|head -1)
+                fssize=$(lsblk -nr /dev/$part | awk '{print $4}' | head -1)
                 echo "/dev/$part"
                 echo "size:${fssize:-unknown};fstype:$(get_partfs "/dev/$part")"
             fi
@@ -407,8 +407,8 @@ show_partitions() {
         [ "${part}" = "live-base" ] && continue
         [ "${part}" = "control" ] && continue
 
-        fstype=$(lsblk -nfr $p|awk '{print $2}'|head -1)
-        fssize=$(lsblk -nr $p|awk '{print $4}'|head -1)
+        fstype=$(lsblk -nfr $p | awk '{print $2}' | head -1)
+        fssize=$(lsblk -nr $p | awk '{print $4}' | head -1)
         echo "${p}"
         echo "size:${fssize:-unknown};fstype:$(get_partfs "$p")"
     done
@@ -416,27 +416,27 @@ show_partitions() {
     for p in /dev/md*[0-9]; do
         part=$(basename $p)
         if grep -qw $part /proc/mdstat; then
-            fstype=$(lsblk -nfr /dev/$part|awk '{print $2}')
+            fstype=$(lsblk -nfr /dev/$part | awk '{print $2}')
             [ "$fstype" = "crypto_LUKS" ] && continue
             [ "$fstype" = "LVM2_member" ] && continue
-            fssize=$(lsblk -nr /dev/$part|awk '{print $4}')
+            fssize=$(lsblk -nr /dev/$part | awk '{print $4}')
             echo "$p"
             echo "size:${fssize:-unknown};fstype:$(get_partfs "$p")"
         fi
     done
     # cciss(4) devices
     for part in /dev/cciss/c[0-9]d[0-9]p[0-9]*; do
-        fstype=$(lsblk -nfr /dev/cciss/$part|awk '{print $2}')
+        fstype=$(lsblk -nfr /dev/cciss/$part | awk '{print $2}')
         [ "$fstype" = "crypto_LUKS" ] && continue
         [ "$fstype" = "LVM2_member" ] && continue
-        fssize=$(lsblk -nr /dev/cciss/$part|awk '{print $4}')
+        fssize=$(lsblk -nr /dev/cciss/$part | awk '{print $4}')
         echo "/dev/cciss/$part"
         echo "size:${fssize:-unknown};fstype:$(get_partfs "/dev/cciss/$part")"
     done
     if [ -e /sbin/lvs ]; then
         # LVM
         # shellcheck disable=SC2034
-        lvs --noheadings|while read -r lvname vgname perms size; do
+        lvs --noheadings | while read -r lvname vgname perms size; do
             echo "/dev/mapper/${vgname}-${lvname}"
             echo "size:${size};fstype:$(get_partfs "/dev/mapper/${vgname}-${lvname}" lvm)"
         done
@@ -451,7 +451,7 @@ menu_filesystems() {
         if ! DIALOG --ok-label "Change" --cancel-label "Done" \
             --title " Select the partition to edit " --menu "$MENULABEL" \
             "${MENUSIZE[*]}" $(show_partitions); then
-                return
+            return
         fi
 
         dev=$(cat "$ANSWER")
@@ -465,7 +465,7 @@ menu_filesystems() {
             "swap" "Linux swap" \
             "vfat" "FAT32" \
             "xfs" "SGI's XFS"; then
-                fstype=$(cat "$ANSWER")
+            fstype=$(cat "$ANSWER")
         else
             continue
         fi
@@ -488,7 +488,7 @@ menu_filesystems() {
         else
             continue
         fi
-        fssize=$(lsblk -nr "$dev"|awk '{print $4}')
+        fssize=$(lsblk -nr "$dev" | awk '{print $4}')
         set -- "$fstype" "$fssize" "$mntpoint" "$reformat"
         if [ -n "$1" ] && [ -n "$2" ] && [ -n "$3" ] && [ -n "$4" ]; then
             local bdev ddev
@@ -509,17 +509,17 @@ menu_filesystems() {
 menu_partitions() {
     if DIALOG --title " Select the disk to partition " \
         --menu "$MENULABEL" "${MENUSIZE[*]}" $(show_disks); then
-            local device
-            device=$(cat "$ANSWER")
+        local device
+        device=$(cat "$ANSWER")
 
-            if DIALOG --title " Select the software for partitioning " \
-                --menu "$MENULABEL" "${MENUSIZE[*]}" \
-                "cfdisk" "Easy to use" \
-                "fdisk" "More advanced"; then
-                    local software
-                    software=$(cat "$ANSWER")
+        if DIALOG --title " Select the software for partitioning " \
+            --menu "$MENULABEL" "${MENUSIZE[*]}" \
+            "cfdisk" "Easy to use" \
+            "fdisk" "More advanced"; then
+            local software
+            software=$(cat "$ANSWER")
 
-                    if DIALOG --title "Modify Partition Table on $device" --msgbox "\n
+            if DIALOG --title "Modify Partition Table on $device" --msgbox "\n
 ${BOLD}${software} will be executed in disk $device.${RESET}\n\n
 For BIOS systems, MBR or GPT partition tables are supported. To use GPT\n
 on PC BIOS systems, an empty partition of 1MB must be added at the first\n
@@ -534,12 +534,14 @@ should have the partition type \`Linux Filesystem'. For swap, RAM*2\n
 should be enough and the partition type \`Linux swap' should be used.\n\n
 ${BOLD}WARNING: /usr is not supported as a separate partition.${RESET}\n
 ${RESET}\n" 23 80; then
-                        while true; do
-                            clear; "$software" "$device"; PARTITIONS_DONE=1
-                            break
-                        done
-                    else
-                        return
+                while true; do
+                    clear
+                    "$software" "$device"
+                    PARTITIONS_DONE=1
+                    break
+                done
+            else
+                return
             fi
         fi
     fi
@@ -579,20 +581,23 @@ set_keymap() {
 
 menu_locale() {
     local _locales TMPFILE LOCALES ISO639 ISO3166
-    _locales="$(grep -E '\.UTF-8' /etc/default/libc-locales|awk '{print $1}'|sed -e 's/^#//')"
+    _locales="$(grep -E '\.UTF-8' /etc/default/libc-locales | awk '{print $1}' | sed -e 's/^#//')"
     TMPFILE=$(mktemp -t vinstall-XXXXXXXX || exit 1)
     INFOBOX "Scanning locales ..." 4 60
     for f in ${_locales}; do
         eval "$(echo "$f" | awk 'BEGIN { FS="." } \
             { FS="_"; split($1, a); printf "ISO639=%s ISO3166=%s\n", a[1], a[2] }')"
-        echo "$f|$(iso639_language "$ISO639") ($(iso3166_country "$ISO3166"))|" >> "$TMPFILE"
+        echo "$f|$(iso639_language "$ISO639") ($(iso3166_country "$ISO3166"))|" >>"$TMPFILE"
     done
     clear
     # Sort by ISO-639 language names
-    LOCALES=$(sort -t '|' -k 2 < "$TMPFILE" | xargs | sed -e's/| /|/g')
+    LOCALES=$(sort -t '|' -k 2 <"$TMPFILE" | xargs | sed -e's/| /|/g')
     rm -f "$TMPFILE"
     while true; do
-        if (IFS="|"; DIALOG --title " Select your locale " --menu "$MENULABEL" 18 70 18 "${LOCALES}"); then
+        if (
+            IFS="|"
+            DIALOG --title " Select your locale " --menu "$MENULABEL" 18 70 18 "${LOCALES}"
+        ); then
             set_option LOCALE "$(cat "$ANSWER")"
             LOCALE_DONE=1
             break
@@ -620,11 +625,17 @@ menu_timezone() {
     local areas=(Africa America Antarctica Arctic Asia Atlantic Australia Europe Indian Pacific)
 
     local area locations location
-    while (IFS='|'; DIALOG ${area:+--default-item|"$area"} --title " Select area " --menu "$MENULABEL" 19 51 19 $(printf '%s||' "${areas[@]}")); do
+    while (
+        IFS='|'
+        DIALOG ${area:+--default-item|"$area"} --title " Select area " --menu "$MENULABEL" 19 51 19 $(printf '%s||' "${areas[@]}")
+    ); do
         area=$(cat "$ANSWER")
         read -r -a locations -d '\n' < <(find /usr/share/zoneinfo/"$area" -type f -printf '%P\n' | sort)
-        if (IFS='|'; DIALOG --title " Select location (${area}) " --menu "$MENULABEL" 19 51 19 $(printf '%s||' "${locations[@]//_/ }")); then
-            location=$(tr ' ' '_' < "$ANSWER")
+        if (
+            IFS='|'
+            DIALOG --title " Select location (${area}) " --menu "$MENULABEL" 19 51 19 $(printf '%s||' "${locations[@]//_/ }")
+        ); then
+            location=$(tr ' ' '_' <"$ANSWER")
             set_option TIMEZONE "$area/$location"
             TIMEZONE_DONE=1
             return 0
@@ -657,7 +668,7 @@ menu_hostname() {
 set_hostname() {
     local hostname
     hostname="$(get_option HOSTNAME)"
-    echo "${hostname:-void}" > $TARGETDIR/etc/hostname
+    echo "${hostname:-void}" >$TARGETDIR/etc/hostname
 }
 
 menu_rootpassword() {
@@ -725,9 +736,9 @@ menu_useraccount() {
         [ -z "$_preset" ] && _preset="Cereus User"
         if DIALOG --inputbox "Enter a display name for login '$(get_option USERLOGIN)' :" \
             "${INPUTSIZE[*]}" "$_preset"; then
-                set_option USERNAME "$(cat "$ANSWER")"
-                #USERNAME_DONE=1
-                break
+            set_option USERNAME "$(cat "$ANSWER")"
+            #USERNAME_DONE=1
+            break
         else
             return
         fi
@@ -781,7 +792,7 @@ menu_useraccount() {
             else
                 _checklist="${_checklist} ${_group} ${_group}:${_gid} ${_status}"
             fi
-        done < /etc/group
+        done </etc/group
         # shellcheck disable=SC2086
         if DIALOG --no-tags --checklist "${_desc}" 20 60 18 ${_checklist}; then
             set_option USERGROUPS "$(sed -e's| |,|g' "$ANSWER")"
@@ -797,7 +808,7 @@ set_useraccount() {
     [ -z "$USERACCOUNT_DONE" ] && return
     chroot $TARGETDIR useradd -m -G "$(get_option USERGROUPS)" \
         -c "$(get_option USERNAME)" "$(get_option USERLOGIN)"
-    echo "$(get_option USERLOGIN):$(get_option USERPASSWORD)" | \
+    echo "$(get_option USERLOGIN):$(get_option USERPASSWORD)" |
         chroot $TARGETDIR chpasswd -c SHA512
 }
 
@@ -805,8 +816,7 @@ menu_bootloader() {
     while true; do
         # shellcheck disable=SC2046
         if DIALOG --title " Select the disk to install the bootloader" \
-            --menu "$MENULABEL" "${MENUSIZE[*]}" $(show_disks) none "Manage bootloader otherwise"
-        then
+            --menu "$MENULABEL" "${MENUSIZE[*]}" $(show_disks) none "Manage bootloader otherwise"; then
             set_option BOOTLOADER "$(cat "$ANSWER")"
             BOOTLOADER_DONE=1
             break
@@ -858,7 +868,7 @@ test_network() {
     # Reset the global variable to ensure that network is accessible for this test.
     NETWORK_DONE=
 
-    rm -f otime && \
+    rm -f otime &&
         xbps-uhelper fetch https://repo-default.voidlinux.org/current/otime >$LOG 2>&1
     local status=$?
     rm -f otime
@@ -889,7 +899,9 @@ configure_wifi() {
         "Encryption:" 2 1 "" 2 16 4 3 \
         "Password:" 3 1 "" 3 16 63 0 || return 1
     readarray -t values <<<"$(cat "$ANSWER")"
-    ssid="${values[0]}"; enc="${values[1]}"; pass="${values[2]}"
+    ssid="${values[0]}"
+    enc="${values[1]}"
+    pass="${values[2]}"
 
     if [ -z "$ssid" ]; then
         DIALOG --msgbox "Invalid SSID." "${MSGBOXSIZE[*]}"
@@ -909,7 +921,7 @@ configure_wifi() {
         cp -f ${_wpasupconf} ${_wpasupconf}.orig
     fi
     if [ "$enc" = "wep" ]; then
-        cat << EOF >> ${_wpasupconf}
+        cat <<EOF >>${_wpasupconf}
 network={
   ssid="$ssid"
   wep_key0="$pass"
@@ -918,7 +930,7 @@ network={
 }
 EOF
     else
-        wpa_passphrase "$ssid" "$pass" >> ${_wpasupconf}
+        wpa_passphrase "$ssid" "$pass" >>${_wpasupconf}
     fi
 
     sv restart wpa_supplicant
@@ -947,9 +959,8 @@ configure_net_dhcp() {
     local dev="$1"
 
     if ! iface_setup "$dev"; then
-        if ! sv restart dhcpcd 2>&1 | tee $LOG | \
-           DIALOG --progressbox "Initializing $dev via DHCP..." "${WIDGET_SIZE[*]}"
-        then
+        if ! sv restart dhcpcd 2>&1 | tee $LOG |
+            DIALOG --progressbox "Initializing $dev via DHCP..." "${WIDGET_SIZE[*]}"; then
             DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} failed to run dhcpcd. See $LOG for details." "${MSGBOXSIZE[*]}"
             return 1
         fi
@@ -975,7 +986,10 @@ configure_net_static() {
         "DNS Secondary" 4 1 "8.8.4.4" 4 21 20 0 || return 1
 
     set -- "$(cat "$ANSWER")"
-    ip=$1; gw=$2; dns1=$3; dns2=$4
+    ip=$1
+    gw=$2
+    dns1=$3
+    dns2=$4
     echo "running: ip link set dev $dev up" >$LOG
     if ! ip link set dev "$dev" up >$LOG 2>&1; then
         DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} Failed to bring $dev interface." "${MSGBOXSIZE[*]}"
@@ -1018,10 +1032,9 @@ menu_network() {
         DEVICES+=("$f" "$addr")
     done
     if ! DIALOG --title " Select the network interface to configure " \
-        --menu "$MENULABEL" "${MENUSIZE[*]}" "${DEVICES[*]}"
-    then
+        --menu "$MENULABEL" "${MENUSIZE[*]}" "${DEVICES[*]}"; then
         dev=$(cat "$ANSWER")
-        if echo "$dev"| grep -E -q "^wl.*" 2>/dev/null; then
+        if echo "$dev" | grep -E -q "^wl.*" 2>/dev/null; then
             configure_wifi "$dev"
         else
             configure_net "$dev"
@@ -1052,7 +1065,11 @@ validate_filesystems() {
     set -- ${mnts}
     while [ $# -ne 0 ]; do
         fmt=""
-        dev=$2; fstype=$3; size=$4; mntpt="$5"; mkfs=$6
+        dev=$2
+        fstype=$3
+        size=$4
+        mntpt="$5"
+        mkfs=$6
         shift 6
 
         if [ "$mntpt" = "/" ]; then
@@ -1095,7 +1112,10 @@ create_filesystems() {
     # shellcheck disable=SC2086
     set -- ${mnts}
     while [ $# -ne 0 ]; do
-        dev=$2; fstype=$3; mntpt="$5"; mkfs=$6
+        dev=$2
+        fstype=$3
+        mntpt="$5"
+        mkfs=$6
         shift 6
 
         # swap partitions
@@ -1121,18 +1141,40 @@ failed to activate swap on $dev!\ncheck $LOG for errors." "${MSGBOXSIZE[*]}"
 
         if [ "$mkfs" -eq 1 ]; then
             case "$fstype" in
-            btrfs) MKFS="mkfs.btrfs -f"; modprobe btrfs >$LOG 2>&1;;
-            ext2) MKFS="mke2fs -F"; modprobe ext2 >$LOG 2>&1;;
-            ext3) MKFS="mke2fs -F -j"; modprobe ext3 >$LOG 2>&1;;
-            ext4) MKFS="mke2fs -F -t ext4"; modprobe ext4 >$LOG 2>&1;;
-            f2fs) MKFS="mkfs.f2fs -f"; modprobe f2fs >$LOG 2>&1;;
-            vfat) MKFS="mkfs.vfat -F32"; modprobe vfat >$LOG 2>&1;;
-            xfs) MKFS="mkfs.xfs -f -i sparse=0"; modprobe xfs >$LOG 2>&1;;
+            btrfs)
+                MKFS="mkfs.btrfs -f"
+                modprobe btrfs >$LOG 2>&1
+                ;;
+            ext2)
+                MKFS="mke2fs -F"
+                modprobe ext2 >$LOG 2>&1
+                ;;
+            ext3)
+                MKFS="mke2fs -F -j"
+                modprobe ext3 >$LOG 2>&1
+                ;;
+            ext4)
+                MKFS="mke2fs -F -t ext4"
+                modprobe ext4 >$LOG 2>&1
+                ;;
+            f2fs)
+                MKFS="mkfs.f2fs -f"
+                modprobe f2fs >$LOG 2>&1
+                ;;
+            vfat)
+                MKFS="mkfs.vfat -F32"
+                modprobe vfat >$LOG 2>&1
+                ;;
+            xfs)
+                MKFS="mkfs.xfs -f -i sparse=0"
+                modprobe xfs >$LOG 2>&1
+                ;;
             esac
             TITLE="Check $LOG for details ..."
             INFOBOX "Creating filesystem $fstype on $dev for $mntpt ..." 8 60
             echo "Running $MKFS $dev..." >$LOG
-            $MKFS "$dev" >$LOG 2>&1; rv=$?
+            $MKFS "$dev" >$LOG 2>&1
+            rv=$?
             if [ $rv -ne 0 ]; then
                 DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} \
 failed to create filesystem $fstype on $dev!\ncheck $LOG for errors." "${MSGBOXSIZE[*]}"
@@ -1163,7 +1205,9 @@ failed to mount $dev on ${mntpt}! check $LOG for errors." "${MSGBOXSIZE[*]}"
     # shellcheck disable=SC2086
     set -- ${mnts}
     while [ $# -ne 0 ]; do
-        dev=$2; fstype=$3; mntpt="$5"
+        dev=$2
+        fstype=$3
+        mntpt="$5"
         shift 6
         [ "$mntpt" = "/" ] || [ "$fstype" = "swap" ] && continue
         mkdir -p "${TARGETDIR}${mntpt}"
@@ -1198,7 +1242,8 @@ umount_filesystems() {
     # shellcheck disable=SC2086
     set -- ${mnts}
     while [ $# -ne 0 ]; do
-        local dev=$2; local fstype=$3
+        local dev=$2
+        local fstype=$3
         shift 6
         if [ "$fstype" = "swap" ]; then
             echo "Disabling swap space on $dev..." >$LOG
@@ -1232,12 +1277,11 @@ copy_rootfs() {
     copy_total=$(tar "${tar_in[*]}" -v -f /dev/null / 2>/dev/null | wc -l)
     export copy_total copy_count=0 copy_progress=
     clear
-    if ! tar "${tar_in[*]}" -f - / 2>/dev/null | \
-        tar --extract --xattrs --xattrs-include='*' --preserve-permissions -v -f - -C $TARGETDIR | \
-        log_and_count | \
+    if ! tar "${tar_in[*]}" -f - / 2>/dev/null |
+        tar --extract --xattrs --xattrs-include='*' --preserve-permissions -v -f - -C $TARGETDIR |
+        log_and_count |
         DIALOG --title "${TITLE}" \
-            --progressbox "Copying live image to target rootfs." 5 60
-    then
+            --progressbox "Copying live image to target rootfs." 5 60; then
         DIE 1
     fi
     unset copy_total copy_count copy_percent
@@ -1272,16 +1316,14 @@ install_packages() {
     _arch=$(xbps-uhelper arch)
 
     if ! stdbuf -oL env XBPS_ARCH="${_arch}" \
-        xbps-install  -r $TARGETDIR -SyU ${_syspkg} ${_grub} 2>&1 | \
+        xbps-install -r $TARGETDIR -SyU ${_syspkg} ${_grub} 2>&1 |
         DIALOG --title "Installing base system packages..." \
-        --programbox 24 80
-    then
+            --programbox 24 80; then
         DIE 1
     fi
     xbps-reconfigure -r $TARGETDIR -f base-files >/dev/null 2>&1
-    if ! stdbuf -oL chroot $TARGETDIR xbps-reconfigure -a 2>&1 | \
-        DIALOG --title "Configuring base system packages..." --programbox 24 80
-    then
+    if ! stdbuf -oL chroot $TARGETDIR xbps-reconfigure -a 2>&1 |
+        DIALOG --title "Configuring base system packages..." --programbox 24 80; then
         DIE 1
     fi
 }
@@ -1290,8 +1332,8 @@ menu_services() {
     local sv _status _checklist=""
     # filter out services that probably shouldn't be messed with
     local sv_ignore='^(agetty-(tty[1-9]|generic|serial|console)|udevd|sulogin)$'
-    find $TARGETDIR/etc/runit/runsvdir/default -mindepth 1 -maxdepth 1 -xtype d -printf '%f\n' | \
-        grep -Ev "$sv_ignore" | sort -u > "$TARGET_SERVICES"
+    find $TARGETDIR/etc/runit/runsvdir/default -mindepth 1 -maxdepth 1 -xtype d -printf '%f\n' |
+        grep -Ev "$sv_ignore" | sort -u >"$TARGET_SERVICES"
     while true; do
         while read -r sv; do
             if [ -n "$sv" ]; then
@@ -1304,12 +1346,11 @@ menu_services() {
             fi
         done < <(find $TARGETDIR/etc/sv -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | grep -Ev "$sv_ignore" | sort -u)
         # shellcheck disable=SC2086
-        if ! DIALOG --no-tags --checklist "Select services to enable:" 20 60 18 ${_checklist}
-        then
-            comm -13 "$TARGET_SERVICES" <(< "$ANSWER" tr ' ' '\n') | while read -r sv; do
+        if ! DIALOG --no-tags --checklist "Select services to enable:" 20 60 18 ${_checklist}; then
+            comm -13 "$TARGET_SERVICES" <(<"$ANSWER" tr ' ' '\n') | while read -r sv; do
                 enable_service "$sv"
             done
-            comm -23 "$TARGET_SERVICES" <(< "$ANSWER" tr ' ' '\n') | while read -r sv; do
+            comm -23 "$TARGET_SERVICES" <(<"$ANSWER" tr ' ' '\n') | while read -r sv; do
                 disable_service "$sv"
             done
             break
@@ -1413,22 +1454,22 @@ ${BOLD}Do you want to continue?${RESET}" 20 80 || return
         done
 
         xbps-remove -r $TARGETDIR -Ry "${TO_REMOVE[*]}" >>$LOG 2>&1
-        
+
         # Remove Calamares
         if [ -f $TARGETDIR/usr/bin/calamares ]; then
             xbps-remove -r ${TARGETDIR} -Ry calamares-cereus >>$LOG 2>&1
             rm -f $TARGETDIR/usr/share/applications/calamares.desktop
         fi
-        
+
         # Remove Breeze if Plasma is not installed
         if [ ! -f $TARGETDIR/usr/bin/startplasma-x11 ]; then
             xbps-remove -r ${TARGETDIR} -Ry breeze >>$LOG 2>&1
         fi
-           
+
         # Enable plymouth
         if [ -f $TARGETDIR/etc/plymouth/plymouthd.conf ]; then
             chroot $TARGETDIR plymouth-set-default-theme cereus_simply >>$LOG 2>&1
-        fi 
+        fi
 
         # LightDM tweaks
         if [ -f $TARGETDIR/etc/lightdm/lightdm.conf ]; then
@@ -1442,7 +1483,7 @@ ${BOLD}Do you want to continue?${RESET}" 20 80 || return
 
             # Enable LightDM service if not enabled already
             ln -sf /etc/sv/lightdm $TARGETDIR/etc/runit/runsvdir/default/lightdm
-        fi 
+        fi
 
         # Remove linux-headers meta-package
         ls --color=never /usr/src/kernel-headers-6.* >/dev/null
@@ -1455,12 +1496,10 @@ ${BOLD}Do you want to continue?${RESET}" 20 80 || return
         if [ "$kheader" = 0 ]; then
             #kern_dep="$(xbps-query -S linux-headers | grep ">=" | tail -n1 | cut -d">" -f1)"
             mkdir -p $TARGETDIR/etc/xbps.d
-            echo "ignorepkg=linux-headers" >> $TARGETDIR/etc/xbps.d/00-ignore.conf
+            echo "ignorepkg=linux-headers" >>$TARGETDIR/etc/xbps.d/00-ignore.conf
             xbps-remove -r $TARGETDIR -RFy linux-headers >>$LOG 2>&1
             #xbps-remove -r $TARGETDIR -y "$kern_dep" >>$LOG 2>&1
         fi
-
-        
 
         INFOBOX "Misc post-install tweaks ..." 4 60
         echo "Misc post-install tweaks ..." >$LOG
@@ -1471,7 +1510,7 @@ ${BOLD}Do you want to continue?${RESET}" 20 80 || return
             rm $XFCE_DEFAULT_WALLPAPER
             ln -frs $TARGETDIR/usr/share/backgrounds/wallpaper4.png $XFCE_DEFAULT_WALLPAPER
         fi
-        
+
         rmdir $TARGETDIR/mnt/target
     else
         # mount required fs
@@ -1485,8 +1524,7 @@ ${BOLD}Do you want to continue?${RESET}" 20 80 || return
     # copy target fstab.
     install -Dm644 "$TARGET_FSTAB" $TARGETDIR/etc/fstab
     # Mount /tmp as tmpfs.
-    echo "tmpfs /tmp tmpfs defaults,nosuid,nodev 0 0" >> $TARGETDIR/etc/fstab
-
+    echo "tmpfs /tmp tmpfs defaults,nosuid,nodev 0 0" >>$TARGETDIR/etc/fstab
 
     # set up keymap, locale, timezone, hostname, root passwd and user account.
     set_keymap
@@ -1511,7 +1549,7 @@ ${BOLD}Do you want to continue?${RESET}" 20 80 || return
             # network type empty??!!!
             :
         elif [ "$_type" = "dhcp" ]; then
-            if echo "$_dev"| grep -E -q "^wl.*" 2>/dev/null; then
+            if echo "$_dev" | grep -E -q "^wl.*" 2>/dev/null; then
                 cp /etc/wpa_supplicant/wpa_supplicant.conf $TARGETDIR/etc/wpa_supplicant
                 enable_service wpa_supplicant
             fi
@@ -1525,7 +1563,7 @@ ${BOLD}Do you want to continue?${RESET}" 20 80 || return
                 echo "static ip_address=$_ip"
                 echo "static routers=$_gw"
                 echo "static domain_name_servers=$_dns1 $_dns2"
-            } > $TARGETDIR/etc/dhcpcd.conf
+            } >$TARGETDIR/etc/dhcpcd.conf
             enable_service dhcpcd
         fi
     fi
@@ -1534,29 +1572,28 @@ ${BOLD}Do you want to continue?${RESET}" 20 80 || return
         USERLOGIN="$(get_option USERLOGIN)"
         if get_option USERGROUPS | grep -q -w wheel && [ -n "$USERLOGIN" ]; then
             # enable sudo for primary user USERLOGIN who is not member of wheel
-            echo "# Enable sudo for login '$USERLOGIN'" > "$TARGETDIR/etc/sudoers.d/$USERLOGIN"
-            echo "$USERLOGIN ALL=(ALL:ALL) ALL" >> "$TARGETDIR/etc/sudoers.d/$USERLOGIN"
+            echo "# Enable sudo for login '$USERLOGIN'" >"$TARGETDIR/etc/sudoers.d/$USERLOGIN"
+            echo "$USERLOGIN ALL=(ALL:ALL) ALL" >>"$TARGETDIR/etc/sudoers.d/$USERLOGIN"
         else
             # enable the sudoers entry for members of group wheel
-            echo "%wheel ALL=(ALL:ALL) ALL" > "$TARGETDIR/etc/sudoers.d/wheel"
+            echo "%wheel ALL=(ALL:ALL) ALL" >"$TARGETDIR/etc/sudoers.d/wheel"
         fi
         unset USERLOGIN
     fi
 
     if [ -f $TARGETDIR/usr/bin/doas ]; then
         USERLOGIN="$(get_option USERLOGIN)"
-        
+
         if get_option USERGROUPS | grep -w wheel && [ -n "$USERLOGIN" ]; then
             # enable doas for primary user USERLOGIN who is not member of wheel
-            echo "# Enable doas for login '$USERLOGIN'" > $TARGETDIR/etc/doas.conf
-            echo "permit persist :$USERLOGIN" >> $TARGETDIR/etc/doas.conf
+            echo "# Enable doas for login '$USERLOGIN'" >$TARGETDIR/etc/doas.conf
+            echo "permit persist :$USERLOGIN" >>$TARGETDIR/etc/doas.conf
         else
             # enable the sudoers entry for members of group wheel
-            echo "permit persist :wheel" > $TARGETDIR/etc/doas.conf
+            echo "permit persist :wheel" >$TARGETDIR/etc/doas.conf
         fi
         unset USERLOGIN
     fi
-
 
     # clean up polkit rule - it's only useful in live systems
     rm -f $TARGETDIR/etc/polkit-1/rules.d/cereus-live.rules
@@ -1581,8 +1618,7 @@ ${BOLD}Do you want to continue?${RESET}" 20 80 || return
 
     # installed successfully.
     if DIALOG --yesno "${BOLD}Cereus Linux has been installed successfully!${RESET}\n
-Do you want to reboot the system?" "${YESNOSIZE[*]}"
-    then
+Do you want to reboot the system?" "${YESNOSIZE[*]}"; then
         shutdown -r now
     else
         return
@@ -1597,14 +1633,16 @@ menu_source() {
         "Local" "Packages from ISO image" \
         "Network" "Base system only, downloaded from official repository"
     case "$(cat "$ANSWER")" in
-        "Local") src="local";;
-        "Network") src="net";
-            if [ -z "$NETWORK_DONE" ]; then
-                if test_network; then
-                    menu_network
-                fi
-            fi;;
-        *) return 1;;
+    "Local") src="local" ;;
+    "Network")
+        src="net"
+        if [ -z "$NETWORK_DONE" ]; then
+            if test_network; then
+                menu_network
+            fi
+        fi
+        ;;
+    *) return 1 ;;
     esac
     SOURCE_DONE=1
     set_option SOURCE $src
@@ -1663,7 +1701,7 @@ menu() {
 
     if [ $? -eq 3 ]; then
         # Show settings
-        cp $CONF_FILE /tmp/conf_hidden.$$;
+        cp $CONF_FILE /tmp/conf_hidden.$$
         sed -i "s/^ROOTPASSWORD .*/ROOTPASSWORD <-hidden->/" /tmp/conf_hidden.$$
         sed -i "s/^USERPASSWORD .*/USERPASSWORD <-hidden->/" /tmp/conf_hidden.$$
         DIALOG --title "Saved settings for installation" --textbox /tmp/conf_hidden.$$ 14 60
@@ -1672,22 +1710,22 @@ menu() {
     fi
 
     case $(cat "$ANSWER") in
-        "Keyboard") menu_keymap && [ -n "$KEYBOARD_DONE" ] && DEFITEM="Network";;
-        "Network") menu_network && [ -n "$NETWORK_DONE" ] && DEFITEM="Source";;
-        "Source") menu_source && [ -n "$SOURCE_DONE" ] && DEFITEM="Mirror";;
-        "Mirror") menu_mirror && [ -n "$MIRROR_DONE" ] && DEFITEM="Hostname";;
-        "Hostname") menu_hostname && [ -n "$HOSTNAME_DONE" ] && DEFITEM="$AFTER_HOSTNAME";;
-        "Locale") menu_locale && [ -n "$LOCALE_DONE" ] && DEFITEM="Timezone";;
-        "Timezone") menu_timezone && [ -n "$TIMEZONE_DONE" ] && DEFITEM="RootPassword";;
-        "RootPassword") menu_rootpassword && [ -n "$ROOTPASSWORD_DONE" ] && DEFITEM="UserAccount";;
-        "UserAccount") menu_useraccount && [ -n "$USERLOGIN_DONE" ] && [ -n "$USERPASSWORD_DONE" ] \
-               && DEFITEM="BootLoader";;
-        "BootLoader") menu_bootloader && [ -n "$BOOTLOADER_DONE" ] && DEFITEM="Partition";;
-        "Partition") menu_partitions && [ -n "$PARTITIONS_DONE" ] && DEFITEM="Filesystems";;
-        "Filesystems") menu_filesystems && [ -n "$FILESYSTEMS_DONE" ] && DEFITEM="Install";;
-        "Install") menu_install;;
-        "Exit") DIE;;
-        *) DIALOG --yesno "Abort Installation?" "${YESNOSIZE[*]}" && DIE
+    "Keyboard") menu_keymap && [ -n "$KEYBOARD_DONE" ] && DEFITEM="Network" ;;
+    "Network") menu_network && [ -n "$NETWORK_DONE" ] && DEFITEM="Source" ;;
+    "Source") menu_source && [ -n "$SOURCE_DONE" ] && DEFITEM="Mirror" ;;
+    "Mirror") menu_mirror && [ -n "$MIRROR_DONE" ] && DEFITEM="Hostname" ;;
+    "Hostname") menu_hostname && [ -n "$HOSTNAME_DONE" ] && DEFITEM="$AFTER_HOSTNAME" ;;
+    "Locale") menu_locale && [ -n "$LOCALE_DONE" ] && DEFITEM="Timezone" ;;
+    "Timezone") menu_timezone && [ -n "$TIMEZONE_DONE" ] && DEFITEM="RootPassword" ;;
+    "RootPassword") menu_rootpassword && [ -n "$ROOTPASSWORD_DONE" ] && DEFITEM="UserAccount" ;;
+    "UserAccount") menu_useraccount && [ -n "$USERLOGIN_DONE" ] && [ -n "$USERPASSWORD_DONE" ] &&
+        DEFITEM="BootLoader" ;;
+    "BootLoader") menu_bootloader && [ -n "$BOOTLOADER_DONE" ] && DEFITEM="Partition" ;;
+    "Partition") menu_partitions && [ -n "$PARTITIONS_DONE" ] && DEFITEM="Filesystems" ;;
+    "Filesystems") menu_filesystems && [ -n "$FILESYSTEMS_DONE" ] && DEFITEM="Install" ;;
+    "Install") menu_install ;;
+    "Exit") DIE ;;
+    *) DIALOG --yesno "Abort Installation?" "${YESNOSIZE[*]}" && DIE ;;
     esac
 }
 
@@ -1697,8 +1735,8 @@ if ! command -v dialog >/dev/null; then
 fi
 
 if [ "$(id -u)" != "0" ]; then
-   echo "cereus-installer must run as root" 1>&2
-   exit 1
+    echo "cereus-installer must run as root" 1>&2
+    exit 1
 fi
 
 #
