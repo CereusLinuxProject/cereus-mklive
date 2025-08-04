@@ -413,7 +413,6 @@ show_partitions() {
         echo "size:${fssize:-unknown};fstype:$(get_partfs "$p")"
     done
     # Software raid (md)
-    # for p in $(ls -d /dev/md* 2>/dev/null|grep '[0-9]'); do
     for p in /dev/md*[0-9]; do
         part=$(basename $p)
         if grep -qw $part /proc/mdstat; then
@@ -774,7 +773,7 @@ menu_useraccount() {
     _groups="wheel,audio,video,floppy,cdrom,optical,kvm,users,xbuilder"
     while true; do
         _desc="Select group membership for login '$(get_option USERLOGIN)':"
-        for _group in $(cat /etc/group); do
+        while IFS= read -r _group; do
             _gid="$(echo "${_group}" | cut -d: -f3)"
             _group="$(echo "${_group}" | cut -d: -f1)"
             _status="$(echo "${_groups}" | grep -w "${_group}")"
@@ -792,7 +791,7 @@ menu_useraccount() {
             else
                 _checklist="${_checklist} ${_group} ${_group}:${_gid} ${_status}"
             fi
-        done
+        done < /etc/group
         # shellcheck disable=SC2086
         DIALOG --no-tags --checklist "${_desc}" 20 60 18 ${_checklist}
         if [ $? -eq 0 ]; then
@@ -1038,7 +1037,7 @@ menu_network() {
         --menu "$MENULABEL" "${MENUSIZE[*]}" "${DEVICES[*]}"
     if [ $? -eq 0 ]; then
         dev=$(cat "$ANSWER")
-        if $(echo "$dev"|egrep -q "^wl.*" 2>/dev/null); then
+        if echo "$dev"| grep -E -q "^wl.*" 2>/dev/null; then
             configure_wifi "$dev"
         else
             configure_net "$dev"
@@ -1265,7 +1264,7 @@ copy_rootfs() {
 }
 
 install_packages() {
-    local _grub= _syspkg=
+    local _grub _syspkg
 
     if [ "$(get_option BOOTLOADER)" != none ]; then
         if [ -n "$EFI_SYSTEM" ]; then
@@ -1531,7 +1530,7 @@ ${BOLD}Do you want to continue?${RESET}" 20 80 || return
             # network type empty??!!!
             :
         elif [ "$_type" = "dhcp" ]; then
-            if $(echo "$_dev"|egrep -q "^wl.*" 2>/dev/null); then
+            if echo "$_dev"| grep -E -q "^wl.*" 2>/dev/null; then
                 cp /etc/wpa_supplicant/wpa_supplicant.conf $TARGETDIR/etc/wpa_supplicant
                 enable_service wpa_supplicant
             fi
@@ -1539,12 +1538,13 @@ ${BOLD}Do you want to continue?${RESET}" 20 80 || return
         elif [ -n "$_dev" ] && [ "$_type" = "static" ]; then
             # static IP through dhcpcd.
             mv $TARGETDIR/etc/dhcpcd.conf $TARGETDIR/etc/dhcpcd.conf.orig
-            echo "# Static IP configuration set by the cereus-installer for $_dev." \
-                >$TARGETDIR/etc/dhcpcd.conf
-            echo "interface $_dev" >>$TARGETDIR/etc/dhcpcd.conf
-            echo "static ip_address=$_ip" >>$TARGETDIR/etc/dhcpcd.conf
-            echo "static routers=$_gw" >>$TARGETDIR/etc/dhcpcd.conf
-            echo "static domain_name_servers=$_dns1 $_dns2" >>$TARGETDIR/etc/dhcpcd.conf
+            {
+                echo "# Static IP configuration set by the cereus-installer for $_dev."
+                echo "interface $_dev"
+                echo "static ip_address=$_ip"
+                echo "static routers=$_gw"
+                echo "static domain_name_servers=$_dns1 $_dns2"
+            } > $TARGETDIR/etc/dhcpcd.conf
             enable_service dhcpcd
         fi
     fi
