@@ -1375,6 +1375,7 @@ ${BOLD}Do you want to continue?${RESET}" 20 80 || return
     # If source not set use defaults.
     if [ "$(get_option SOURCE)" = "local" ] || [ -z "$SOURCE_DONE" ]; then
         copy_rootfs
+        # shellcheck source=/dev/null
         . /etc/default/live.conf
         rm -f $TARGETDIR/etc/motd
         rm -f $TARGETDIR/etc/issue
@@ -1531,7 +1532,7 @@ ${BOLD}Do you want to continue?${RESET}" 20 80 || return
 
     if [ -d $TARGETDIR/etc/sudoers.d ]; then
         USERLOGIN="$(get_option USERLOGIN)"
-        if [ -z "$(echo "$(get_option USERGROUPS)" | grep -w wheel)" ] && [ -n "$USERLOGIN" ]; then
+        if get_option USERGROUPS | grep -q -w wheel && [ -n "$USERLOGIN" ]; then
             # enable sudo for primary user USERLOGIN who is not member of wheel
             echo "# Enable sudo for login '$USERLOGIN'" > "$TARGETDIR/etc/sudoers.d/$USERLOGIN"
             echo "$USERLOGIN ALL=(ALL:ALL) ALL" >> "$TARGETDIR/etc/sudoers.d/$USERLOGIN"
@@ -1545,7 +1546,7 @@ ${BOLD}Do you want to continue?${RESET}" 20 80 || return
     if [ -f $TARGETDIR/usr/bin/doas ]; then
         USERLOGIN="$(get_option USERLOGIN)"
         
-        if [ -z "$(echo "$(get_option USERGROUPS)" | grep -w wheel)" ] && [ -n "$USERLOGIN" ]; then
+        if get_option USERGROUPS | grep -w wheel && [ -n "$USERLOGIN" ]; then
             # enable doas for primary user USERLOGIN who is not member of wheel
             echo "# Enable doas for login '$USERLOGIN'" > $TARGETDIR/etc/doas.conf
             echo "permit persist :$USERLOGIN" >> $TARGETDIR/etc/doas.conf
