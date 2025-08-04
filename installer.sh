@@ -415,7 +415,7 @@ show_partitions() {
     # Software raid (md)
     for p in $(ls -d /dev/md* 2>/dev/null|grep '[0-9]'); do
         part=$(basename $p)
-        if cat /proc/mdstat|grep -qw $part; then
+        if grep -qw $part /proc/mdstat; then
             fstype=$(lsblk -nfr /dev/$part|awk '{print $2}')
             [ "$fstype" = "crypto_LUKS" ] && continue
             [ "$fstype" = "LVM2_member" ] && continue
@@ -436,7 +436,7 @@ show_partitions() {
     if [ -e /sbin/lvs ]; then
         # LVM
         # shellcheck disable=SC2034
-        lvs --noheadings|while read lvname vgname perms size; do
+        lvs --noheadings|while read -r lvname vgname perms size; do
             echo "/dev/mapper/${vgname}-${lvname}"
             echo "size:${size};fstype:$(get_partfs "/dev/mapper/${vgname}-${lvname}" lvm)"
         done
@@ -627,7 +627,7 @@ menu_timezone() {
     local area locations location
     while (IFS='|'; DIALOG ${area:+--default-item|"$area"} --title " Select area " --menu "$MENULABEL" 19 51 19 $(printf '%s||' "${areas[@]}")); do
         area=$(cat "$ANSWER")
-        read -a locations -d '\n' < <(find /usr/share/zoneinfo/"$area" -type f -printf '%P\n' | sort)
+        read -r -a locations -d '\n' < <(find /usr/share/zoneinfo/"$area" -type f -printf '%P\n' | sort)
         if (IFS='|'; DIALOG --title " Select location (${area}) " --menu "$MENULABEL" 19 51 19 $(printf '%s||' "${locations[@]//_/ }")); then
             location=$(tr ' ' '_' < "$ANSWER")
             set_option TIMEZONE "$area/$location"
@@ -795,7 +795,7 @@ menu_useraccount() {
         # shellcheck disable=SC2086
         DIALOG --no-tags --checklist "${_desc}" 20 60 18 ${_checklist}
         if [ $? -eq 0 ]; then
-            set_option USERGROUPS "$(cat "$ANSWER" | sed -e's| |,|g')"
+            set_option USERGROUPS "$(sed -e's| |,|g' "$ANSWER")"
             #USERGROUPS_DONE=1
             break
         else
@@ -847,7 +847,7 @@ set_bootloader() {
 
     # Check if it's an EFI system via efivars module.
     if [ -n "$EFI_SYSTEM" ]; then
-        grub_args=(--target=$EFI_TARGET --efi-directory=/boot/efi --bootloader-id=cereus --recheck)
+        grub_args=(--target="$EFI_TARGET" --efi-directory=/boot/efi --bootloader-id=cereus --recheck)
     fi
     echo "Running grub-install ${grub_args[*]} $dev..." >$LOG
     chroot $TARGETDIR grub-install "${grub_args[*]}" "$dev" >$LOG 2>&1
@@ -1231,7 +1231,7 @@ umount_filesystems() {
 
 log_and_count() {
     local progress whole tenth
-    while read line; do
+    while read -r line; do
         echo "$line" >$LOG
         copy_count=$((copy_count + 1))
         progress=$((1000 * copy_count / copy_total))
@@ -1325,10 +1325,10 @@ menu_services() {
         # shellcheck disable=SC2086
         DIALOG --no-tags --checklist "Select services to enable:" 20 60 18 ${_checklist}
         if [ $? -eq 0 ]; then
-            comm -13 "$TARGET_SERVICES" <(cat "$ANSWER" | tr ' ' '\n') | while read -r sv; do
+            comm -13 "$TARGET_SERVICES" <(< "$ANSWER" tr ' ' '\n') | while read -r sv; do
                 enable_service "$sv"
             done
-            comm -23 "$TARGET_SERVICES" <(cat "$ANSWER" | tr ' ' '\n') | while read -r sv; do
+            comm -23 "$TARGET_SERVICES" <(< "$ANSWER" tr ' ' '\n') | while read -r sv; do
                 disable_service "$sv"
             done
             break
