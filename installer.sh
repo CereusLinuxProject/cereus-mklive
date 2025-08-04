@@ -413,7 +413,8 @@ show_partitions() {
         echo "size:${fssize:-unknown};fstype:$(get_partfs "$p")"
     done
     # Software raid (md)
-    for p in $(ls -d /dev/md* 2>/dev/null|grep '[0-9]'); do
+    # for p in $(ls -d /dev/md* 2>/dev/null|grep '[0-9]'); do
+    for p in /dev/md*[0-9]; do
         part=$(basename $p)
         if grep -qw $part /proc/mdstat; then
             fstype=$(lsblk -nfr /dev/$part|awk '{print $2}')
@@ -425,7 +426,7 @@ show_partitions() {
         fi
     done
     # cciss(4) devices
-    for part in $(ls /dev/cciss 2>/dev/null|grep -E 'c[0-9]d[0-9]p[0-9]+'); do
+    for part in /dev/cciss/c[0-9]d[0-9]p[0-9]*; do
         fstype=$(lsblk -nfr /dev/cciss/$part|awk '{print $2}')
         [ "$fstype" = "crypto_LUKS" ] && continue
         [ "$fstype" = "LVM2_member" ] && continue
@@ -1027,9 +1028,10 @@ menu_network() {
         return
     fi
 
-    for f in $(ls /sys/class/net); do
+    for interface in /sys/class/net/*; do
+        f=$(basename "$interface")
         [ "$f" = "lo" ] && continue
-        addr=$(cat /sys/class/net/"$f"/address)
+        addr=$(cat "$interface"/address)
         DEVICES+=("$f" "$addr")
     done
     DIALOG --title " Select the network interface to configure " \
