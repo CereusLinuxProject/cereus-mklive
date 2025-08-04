@@ -373,7 +373,8 @@ get_partfs() {
     # that the user is shown the proper fs type if they install the system.
     local part="$1"
     local default="${2:-none}"
-    local fstype=$(grep "MOUNTPOINT ${part} " "$CONF_FILE"|awk '{print $3}')
+    local fstype
+    fstype=$(grep "MOUNTPOINT ${part} " "$CONF_FILE"|awk '{print $3}')
     echo "${fstype:-$default}"
 }
 
@@ -490,8 +491,9 @@ menu_filesystems() {
         fssize=$(lsblk -nr "$dev"|awk '{print $4}')
         set -- "$fstype" "$fssize" "$mntpoint" "$reformat"
         if [ -n "$1" -a -n "$2" -a -n "$3" -a -n "$4" ]; then
-            local bdev=$(basename "$dev")
-            local ddev=$(basename $(dirname "$dev"))
+            local bdev ddev
+            bdev=$(basename "$dev")
+            ddev=$(basename $(dirname "$dev"))
             if [ "$ddev" != "dev" ]; then
                 sed -i -e "/^MOUNTPOINT \/dev\/${ddev}\/${bdev} .*/d" $CONF_FILE
             else
@@ -508,14 +510,16 @@ menu_partitions() {
     DIALOG --title " Select the disk to partition " \
         --menu "$MENULABEL" "${MENUSIZE[*]}" $(show_disks)
     if [ $? -eq 0 ]; then
-        local device=$(cat "$ANSWER")
+        local device
+        device=$(cat "$ANSWER")
 
         DIALOG --title " Select the software for partitioning " \
             --menu "$MENULABEL" "${MENUSIZE[*]}" \
             "cfdisk" "Easy to use" \
             "fdisk" "More advanced"
         if [ $? -eq 0 ]; then
-            local software=$(cat "$ANSWER")
+            local software
+            software=$(cat "$ANSWER")
 
             DIALOG --title "Modify Partition Table on $device" --msgbox "\n
 ${BOLD}${software} will be executed in disk $device.${RESET}\n\n
@@ -545,7 +549,8 @@ ${RESET}\n" 23 80
 }
 
 menu_keymap() {
-    local _keymaps="$(find /usr/share/kbd/keymaps/ -type f -iname "*.map.gz" -printf "%f\n" | sed 's|.map.gz||g' | sort)"
+    local _keymaps
+    _keymaps="$(find /usr/share/kbd/keymaps/ -type f -iname "*.map.gz" -printf "%f\n" | sed 's|.map.gz||g' | sort)"
     local _KEYMAPS=
 
     for f in ${_keymaps}; do
@@ -566,7 +571,8 @@ menu_keymap() {
 }
 
 set_keymap() {
-    local KEYMAP=$(get_option KEYMAP)
+    local KEYMAP
+    KEYMAP=$(get_option KEYMAP)
 
     if [ -f /etc/vconsole.conf ]; then
         sed -i -e "s|KEYMAP=.*|KEYMAP=$KEYMAP|g" $TARGETDIR/etc/vconsole.conf
@@ -576,9 +582,9 @@ set_keymap() {
 }
 
 menu_locale() {
-    local _locales="$(grep -E '\.UTF-8' /etc/default/libc-locales|awk '{print $1}'|sed -e 's/^#//')"
-    local LOCALES ISO639 ISO3166
-    local TMPFILE=$(mktemp -t vinstall-XXXXXXXX || exit 1)
+    local _locales TMPFILE LOCALES ISO639 ISO3166
+    _locales="$(grep -E '\.UTF-8' /etc/default/libc-locales|awk '{print $1}'|sed -e 's/^#//')"
+    TMPFILE=$(mktemp -t vinstall-XXXXXXXX || exit 1)
     INFOBOX "Scanning locales ..." 4 60
     for f in ${_locales}; do
         eval "$(echo "$f" | awk 'BEGIN { FS="." } \
@@ -603,7 +609,8 @@ menu_locale() {
 
 set_locale() {
     if [ -f $TARGETDIR/etc/default/libc-locales ]; then
-        local LOCALE="$(get_option LOCALE)"
+        local LOCALE
+        LOCALE="$(get_option LOCALE)"
         : "${LOCALE:=C.UTF-8}"
         sed -i -e "s|LANG=.*|LANG=$LOCALE|g" $TARGETDIR/etc/locale.conf
         # Uncomment locale from /etc/default/libc-locales and regenerate it.
@@ -634,7 +641,8 @@ menu_timezone() {
 }
 
 set_timezone() {
-    local TIMEZONE="$(get_option TIMEZONE)"
+    local TIMEZONE
+    TIMEZONE="$(get_option TIMEZONE)"
 
     ln -sf "/usr/share/zoneinfo/${TIMEZONE}" "${TARGETDIR}/etc/localtime"
 }
@@ -653,7 +661,8 @@ menu_hostname() {
 }
 
 set_hostname() {
-    local hostname="$(get_option HOSTNAME)"
+    local hostname
+    hostname="$(get_option HOSTNAME)"
     echo "${hostname:-void}" > $TARGETDIR/etc/hostname
 }
 
@@ -831,7 +840,8 @@ menu_bootloader() {
 }
 
 set_bootloader() {
-    local dev=$(get_option BOOTLOADER) grub_args=
+    local dev grub_args=
+    dev=$(get_option BOOTLOADER)
 
     if [ "$dev" = "none" ]; then return; fi
 
@@ -1036,9 +1046,10 @@ menu_network() {
 
 validate_useraccount() {
     # don't check that USERNAME has been set because it can be empty
-    local USERLOGIN=$(get_option USERLOGIN)
-    local USERPASSWORD=$(get_option USERPASSWORD)
-    local USERGROUPS=$(get_option USERGROUPS)
+    local USERLOGIN USERPASSWORD USERGROUPS
+    USERLOGIN=$(get_option USERLOGIN)
+    USERPASSWORD=$(get_option USERPASSWORD)
+    USERGROUPS=$(get_option USERGROUPS)
 
     if [ -n "$USERLOGIN" ] && [ -n "$USERPASSWORD" ] && [ -n "$USERGROUPS" ]; then
         USERACCOUNT_DONE=1
@@ -1047,8 +1058,8 @@ validate_useraccount() {
 
 validate_filesystems() {
     local mnts dev size fstype mntpt mkfs rootfound fmt
-    local usrfound efi_system_partition
-    local bootdev=$(get_option BOOTLOADER)
+    local usrfound efi_system_partition bootdev
+    bootdev=$(get_option BOOTLOADER)
 
     unset TARGETFS
     mnts=$(grep -E '^MOUNTPOINT .*' $CONF_FILE)
@@ -1201,7 +1212,8 @@ mount_filesystems() {
 }
 
 umount_filesystems() {
-    local mnts="$(grep -E '^MOUNTPOINT .* swap .*$' $CONF_FILE | sort -r -k 5)"
+    local mnts
+    mnts="$(grep -E '^MOUNTPOINT .* swap .*$' $CONF_FILE | sort -r -k 5)"
     # shellcheck disable=SC2086
     set -- ${mnts}
     while [ $# -ne 0 ]; do
@@ -1508,7 +1520,8 @@ ${BOLD}Do you want to continue?${RESET}" 20 80 || return
     NETWORK_DONE="$(get_option NETWORK)"
     # network settings for target
     if [ -n "$NETWORK_DONE" ]; then
-        local net="$(get_option NETWORK)"
+        local net
+        net="$(get_option NETWORK)"
         # shellcheck disable=SC2086
         set -- ${net}
         local _dev="$1" _type="$2" _ip="$3" _gw="$4" _dns1="$5" _dns2="$6"
