@@ -337,32 +337,34 @@ iso3166_country() {
 show_disks() {
     local dev size sectorsize gbytes
 
-    # IDE
-    for dev in $(ls /sys/block|grep -E '^hd'); do
-        if [ "$(cat /sys/block/$dev/device/media)" = "disk" ]; then
-            # Find out nr sectors and bytes per sector;
+    for device in /sys/block/*; do
+        dev=$(basename "$device")
+        # IDE
+        if echo "$dev" | grep -E '^ĥd'; then
             echo "/dev/$dev"
-            size=$(cat /sys/block/$dev/size)
-            sectorsize=$(cat /sys/block/$dev/queue/hw_sector_size)
-            gbytes="$(($size * $sectorsize / 1024 / 1024 / 1024))"
+            size=$(cat "/sys/block/$dev/size")
+            sectorsize=$(cat "/sys/block/$dev/queue/hw_sector_size")
+            gbytes="$((size * sectorsize / 1024 / 1024 / 1024))"
+            echo "size:${gbytes}GB;sector_size:$sectorsize"
+        # SATA/SCSI and Virtual disks (virtio)
+        elif echo "$dev" | grep -E '^([sv]|xv)d|mmcblk|nvme'; then
+            echo "/dev/$dev"
+            size=$(cat "/sys/block/$dev/size")
+            sectorsize=$(cat "/sys/block/$dev/queue/hw_sector_size")
+            gbytes="$((size * sectorsize / 1024 / 1024 / 1024))"
             echo "size:${gbytes}GB;sector_size:$sectorsize"
         fi
     done
-    # SATA/SCSI and Virtual disks (virtio)
-    for dev in $(ls /sys/block|grep -E '^([sv]|xv)d|mmcblk|nvme'); do
-        echo "/dev/$dev"
-        size=$(cat /sys/block/$dev/size)
-        sectorsize=$(cat /sys/block/$dev/queue/hw_sector_size)
-        gbytes="$(($size * $sectorsize / 1024 / 1024 / 1024))"
-        echo "size:${gbytes}GB;sector_size:$sectorsize"
-    done
     # cciss(4) devices
-    for dev in $(ls /dev/cciss 2>/dev/null|grep -E 'c[0-9]d[0-9]$'); do
-        echo "/dev/cciss/$dev"
-        size=$(cat /sys/block/cciss\!$dev/size)
-        sectorsize=$(cat /sys/block/cciss\!$dev/queue/hw_sector_size)
-        gbytes="$(($size * $sectorsize / 1024 / 1024 / 1024))"
-        echo "size:${gbytes}GB;sector_size:$sectorsize"
+    # for dev in $(ls /dev/cciss 2>/dev/null|grep -E 'c[0-9]d[0-9]$'); do
+    for dev in /dev/cciss/*; do
+        if echo "$dev" | grep -E 'c[0-9]d[0-9]$'; then
+            echo "/dev/cciss/$dev"
+            size=$(cat "/sys/block/cciss!$dev/size")
+            sectorsize=$(cat "/sys/block/cciss!$dev/queue/hw_sector_size")
+            gbytes="$((size * sectorsize / 1024 / 1024 / 1024))"
+            echo "size:${gbytes}GB;sector_size:$sectorsize"
+        fi
     done
 }
 
