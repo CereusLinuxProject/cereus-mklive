@@ -490,7 +490,7 @@ menu_filesystems() {
         fi
         fssize=$(lsblk -nr "$dev"|awk '{print $4}')
         set -- "$fstype" "$fssize" "$mntpoint" "$reformat"
-        if [ -n "$1" -a -n "$2" -a -n "$3" -a -n "$4" ]; then
+        if [ -n "$1" ] && [ -n "$2" ] && [ -n "$3" ] && [ -n "$4" ]; then
             local bdev ddev
             bdev=$(basename "$dev")
             ddev=$(basename $(dirname "$dev"))
@@ -682,7 +682,7 @@ menu_rootpassword() {
             else
                 _secondpass="$(cat "$ANSWER")"
             fi
-            if [ -n "${_firstpass}" -a -n "${_secondpass}" ]; then
+            if [ -n "${_firstpass}" ] && [ -n "${_secondpass}" ]; then
                 if [ "${_firstpass}" != "${_secondpass}" ]; then
                     INFOBOX "Passwords do not match! Please enter again." 6 60
                     unset _firstpass _secondpass _again
@@ -755,7 +755,7 @@ menu_useraccount() {
             else
                 _secondpass="$(cat "$ANSWER")"
             fi
-            if [ -n "${_firstpass}" -a -n "${_secondpass}" ]; then
+            if [ -n "${_firstpass}" ] && [ -n "${_secondpass}" ]; then
                 if [ "${_firstpass}" != "${_secondpass}" ]; then
                     INFOBOX "Passwords do not match! Please enter again." 6 60
                     unset _firstpass _secondpass _again
@@ -905,7 +905,7 @@ configure_wifi() {
     if [ -z "$ssid" ]; then
         DIALOG --msgbox "Invalid SSID." "${MSGBOXSIZE[*]}"
         return 1
-    elif [ -z "$enc" -o "$enc" != "wep" -a "$enc" != "wpa" ]; then
+    elif [ -z "$enc" ] || [ "$enc" != "wep" ] && [ "$enc" != "wpa" ]; then
         DIALOG --msgbox "Invalid encryption type (possible values: wep or wpa)." "${MSGBOXSIZE[*]}"
         return 1
     elif [ -z "$pass" ]; then
@@ -1074,7 +1074,7 @@ validate_filesystems() {
             rootfound=1
         elif [ "$mntpt" = "/usr" ]; then
             usrfound=1
-        elif [ "$fstype" = "vfat" -a "$mntpt" = "/boot/efi" ]; then
+        elif [ "$fstype" = "vfat" ] && [ "$mntpt" = "/boot/efi" ]; then
             efi_system_partition=1
         fi
         if [ "$mkfs" -eq 1 ]; then
@@ -1094,7 +1094,7 @@ the mount point for the root filesystem (/) has not yet been configured." "${MSG
         DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} \
 /usr mount point has been configured but is not supported, please remove it to continue." "${MSGBOXSIZE[*]}"
         return 1
-    elif [ -n "$EFI_SYSTEM" -a "$bootdev" != "none" -a -z "$efi_system_partition" ]; then
+    elif [ -n "$EFI_SYSTEM" ] && [ "$bootdev" != "none" ] && [ -z "$efi_system_partition" ]; then
         DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} \
 The EFI System Partition has not yet been configured, please create it\n
 as FAT32, mountpoint /boot/efi and at least with 100MB of size." "${MSGBOXSIZE[*]}"
@@ -1168,7 +1168,7 @@ failed to mount $dev on ${mntpt}! check $LOG for errors." "${MSGBOXSIZE[*]}"
         fi
         # Add entry to target fstab
         uuid=$(blkid -o value -s UUID "$dev")
-        if [ "$fstype" = "f2fs" -o "$fstype" = "btrfs" -o "$fstype" = "xfs" ]; then
+        if [ "$fstype" = "f2fs" ] || [ "$fstype" = "btrfs" ] || [ "$fstype" = "xfs" ]; then
             fspassno=0
         else
             fspassno=1
@@ -1183,7 +1183,7 @@ failed to mount $dev on ${mntpt}! check $LOG for errors." "${MSGBOXSIZE[*]}"
     while [ $# -ne 0 ]; do
         dev=$2; fstype=$3; mntpt="$5"
         shift 6
-        [ "$mntpt" = "/" -o "$fstype" = "swap" ] && continue
+        [ "$mntpt" = "/" ] || [ "$fstype" = "swap" ] && continue
         mkdir -p "${TARGETDIR}${mntpt}"
         echo "Mounting $dev on $mntpt ($fstype)..." >$LOG
         mount -t "$fstype" "$dev" "${TARGETDIR}${mntpt}" >$LOG 2>&1
@@ -1194,7 +1194,7 @@ failed to mount $dev on $mntpt! check $LOG for errors." "${MSGBOXSIZE[*]}"
         fi
         # Add entry to target fstab
         uuid=$(blkid -o value -s UUID "$dev")
-        if [ "$fstype" = "f2fs" -o "$fstype" = "btrfs" -o "$fstype" = "xfs" ]; then
+        if [ "$fstype" = "f2fs" ] || [ "$fstype" = "btrfs" ] || [ "$fstype" = "xfs" ]; then
             fspassno=0
         else
             fspassno=2
@@ -1392,7 +1392,7 @@ ${BOLD}Do you want to continue?${RESET}" 20 80 || return
 
     SOURCE_DONE="$(get_option SOURCE)"
     # If source not set use defaults.
-    if [ "$(get_option SOURCE)" = "local" -o -z "$SOURCE_DONE" ]; then
+    if [ "$(get_option SOURCE)" = "local" ] || [ -z "$SOURCE_DONE" ]; then
         copy_rootfs
         . /etc/default/live.conf
         rm -f $TARGETDIR/etc/motd
@@ -1534,7 +1534,7 @@ ${BOLD}Do you want to continue?${RESET}" 20 80 || return
                 enable_service wpa_supplicant
             fi
             enable_service dhcpcd
-        elif [ -n "$_dev" -a "$_type" = "static" ]; then
+        elif [ -n "$_dev" ] && [ "$_type" = "static" ]; then
             # static IP through dhcpcd.
             mv $TARGETDIR/etc/dhcpcd.conf $TARGETDIR/etc/dhcpcd.conf.orig
             echo "# Static IP configuration set by the cereus-installer for $_dev." \
@@ -1549,7 +1549,7 @@ ${BOLD}Do you want to continue?${RESET}" 20 80 || return
 
     if [ -d $TARGETDIR/etc/sudoers.d ]; then
         USERLOGIN="$(get_option USERLOGIN)"
-        if [ -z "$(echo "$(get_option USERGROUPS)" | grep -w wheel)" -a -n "$USERLOGIN" ]; then
+        if [ -z "$(echo "$(get_option USERGROUPS)" | grep -w wheel)" ] && [ -n "$USERLOGIN" ]; then
             # enable sudo for primary user USERLOGIN who is not member of wheel
             echo "# Enable sudo for login '$USERLOGIN'" > "$TARGETDIR/etc/sudoers.d/$USERLOGIN"
             echo "$USERLOGIN ALL=(ALL:ALL) ALL" >> "$TARGETDIR/etc/sudoers.d/$USERLOGIN"
@@ -1563,7 +1563,7 @@ ${BOLD}Do you want to continue?${RESET}" 20 80 || return
     if [ -f $TARGETDIR/usr/bin/doas ]; then
         USERLOGIN="$(get_option USERLOGIN)"
         
-        if [ -z "$(echo "$(get_option USERGROUPS)" | grep -w wheel)" -a -n "$USERLOGIN" ]; then
+        if [ -z "$(echo "$(get_option USERGROUPS)" | grep -w wheel)" ] && [ -n "$USERLOGIN" ]; then
             # enable doas for primary user USERLOGIN who is not member of wheel
             echo "# Enable doas for login '$USERLOGIN'" > $TARGETDIR/etc/doas.conf
             echo "permit persist :$USERLOGIN" >> $TARGETDIR/etc/doas.conf
