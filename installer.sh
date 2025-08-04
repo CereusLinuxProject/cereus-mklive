@@ -34,8 +34,8 @@ TIMEZONE_DONE=
 ROOTPASSWORD_DONE=
 USERLOGIN_DONE=
 USERPASSWORD_DONE=
-USERNAME_DONE=
-USERGROUPS_DONE=
+#USERNAME_DONE=
+#USERGROUPS_DONE=
 USERACCOUNT_DONE=
 BOOTLOADER_DONE=
 PARTITIONS_DONE=
@@ -72,18 +72,23 @@ if [ -e /sys/firmware/efi/systab ]; then
 fi
 
 # dialog colors
-BLACK="\Z0"
-RED="\Z1"
-GREEN="\Z2"
-YELLOW="\Z3"
-BLUE="\Z4"
-MAGENTA="\Z5"
-CYAN="\Z6"
-WHITE="\Z7"
-BOLD="\Zb"
-REVERSE="\Zr"
-UNDERLINE="\Zu"
-RESET="\Zn"
+# shellcheck disable=SC2034
+set_dialog_colors() {
+    BLACK="\Z0"
+    RED="\Z1"
+    GREEN="\Z2"
+    YELLOW="\Z3"
+    BLUE="\Z4"
+    MAGENTA="\Z5"
+    CYAN="\Z6"
+    WHITE="\Z7"
+    BOLD="\Zb"
+    REVERSE="\Zr"
+    UNDERLINE="\Zu"
+    RESET="\Zn"
+}
+
+set_dialog_colors
 
 # Properties shared per widget.
 MENULABEL="${BOLD}Use UP and DOWN keys to navigate \
@@ -426,6 +431,7 @@ show_partitions() {
     done
     if [ -e /sbin/lvs ]; then
         # LVM
+        # shellcheck disable=SC2034
         lvs --noheadings|while read lvname vgname perms size; do
             echo "/dev/mapper/${vgname}-${lvname}"
             echo "size:${size};fstype:$(get_partfs "/dev/mapper/${vgname}-${lvname}" lvm)"
@@ -712,7 +718,7 @@ menu_useraccount() {
             ${INPUTSIZE} "$_preset"
         if [ $? -eq 0 ]; then
             set_option USERNAME "$(cat $ANSWER)"
-            USERNAME_DONE=1
+            #USERNAME_DONE=1
             break
         else
             return
@@ -772,7 +778,7 @@ menu_useraccount() {
         DIALOG --no-tags --checklist "${_desc}" 20 60 18 ${_checklist}
         if [ $? -eq 0 ]; then
             set_option USERGROUPS $(cat $ANSWER | sed -e's| |,|g')
-            USERGROUPS_DONE=1
+            #USERGROUPS_DONE=1
             break
         else
             return
