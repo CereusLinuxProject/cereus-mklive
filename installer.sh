@@ -96,7 +96,7 @@ menus. Use TAB to switch between buttons and ENTER to select.${RESET}"
 MENUSIZE=(14 60 0)
 INPUTSIZE=(8 60)
 MSGBOXSIZE=(8 70)
-IFS=" " read -r -a YESNOSIZE <<<"${INPUTSIZE[*]}"
+IFS=" " read -r -a YESNOSIZE <<<"${INPUTSIZE[@]}"
 WIDGET_SIZE="10 70"
 
 DIALOG() {
@@ -340,14 +340,14 @@ show_disks() {
     for device in /sys/block/*; do
         dev=$(basename "$device")
         # IDE
-        if echo "$dev" | grep -E '^ĥd'; then
+        if echo "$dev" | grep -qE '^ĥd'; then
             echo "/dev/$dev"
             size=$(cat "/sys/block/$dev/size")
             sectorsize=$(cat "/sys/block/$dev/queue/hw_sector_size")
             gbytes="$((size * sectorsize / 1024 / 1024 / 1024))"
             echo "size:${gbytes}GB;sector_size:$sectorsize"
         # SATA/SCSI and Virtual disks (virtio)
-        elif echo "$dev" | grep -E '^([sv]|xv)d|mmcblk|nvme'; then
+        elif echo "$dev" | grep -qE '^([sv]|xv)d|mmcblk|nvme'; then
             echo "/dev/$dev"
             size=$(cat "/sys/block/$dev/size")
             sectorsize=$(cat "/sys/block/$dev/queue/hw_sector_size")
@@ -425,13 +425,18 @@ show_partitions() {
         fi
     done
     # cciss(4) devices
-    for part in /dev/cciss/c[0-9]d[0-9]p[0-9]*; do
-        fstype=$(lsblk -nfr /dev/cciss/$part | awk '{print $2}')
-        [ "$fstype" = "crypto_LUKS" ] && continue
-        [ "$fstype" = "LVM2_member" ] && continue
-        fssize=$(lsblk -nr /dev/cciss/$part | awk '{print $4}')
-        echo "/dev/cciss/$part"
-        echo "size:${fssize:-unknown};fstype:$(get_partfs "/dev/cciss/$part")"
+    for cciss in /dev/cciss/*; do
+        for device in $cciss; do
+            if echo $device | grep -qE 'c[0-9]d[0-9]p[0-9]+'; then
+                part=$(basename $device)
+                fstype=$(lsblk -nfr /dev/cciss/$part | awk '{print $2}')
+                [ "$fstype" = "crypto_LUKS" ] && continue
+                [ "$fstype" = "LVM2_member" ] && continue
+                fssize=$(lsblk -nr /dev/cciss/$part | awk '{print $4}')
+                echo "/dev/cciss/$part"
+                echo "size:${fssize:-unknown};fstype:$(get_partfs "/dev/cciss/$part")"
+            fi
+        done
     done
     if [ -e /sbin/lvs ]; then
         # LVM
@@ -450,13 +455,13 @@ menu_filesystems() {
     while true; do
         if ! DIALOG --ok-label "Change" --cancel-label "Done" \
             --title " Select the partition to edit " --menu "$MENULABEL" \
-            "${MENUSIZE[*]}" $(show_partitions); then
+            "${MENUSIZE[@]}" $(show_partitions); then
             return
         fi
 
         dev=$(cat "$ANSWER")
         if DIALOG --title " Select the filesystem type for $dev " \
-            --menu "$MENULABEL" "${MENUSIZE[*]}" \
+            --menu "$MENULABEL" "${MENUSIZE[@]}" \
             "btrfs" "Oracle's Btrfs" \
             "ext2" "Linux ext2 (no journaling)" \
             "ext3" "Linux ext3 (journal)" \
@@ -470,7 +475,7 @@ menu_filesystems() {
             continue
         fi
         if [ "$fstype" != "swap" ]; then
-            if DIALOG --inputbox "Please specify the mount point for $dev:" "${INPUTSIZE[*]}"; then
+            if DIALOG --inputbox "Please specify the mount point for $dev:" "${INPUTSIZE[@]}"; then
                 mntpoint=$(cat "$ANSWER")
             else
                 continue
@@ -479,7 +484,7 @@ menu_filesystems() {
             mntpoint=swap
         fi
         # shellcheck disable=SC2086
-        DIALOG --yesno "Do you want to create a new filesystem on $dev?" "${YESNOSIZE[*]}"
+        DIALOG --yesno "Do you want to create a new filesystem on $dev?" "${YESNOSIZE[@]}"
         ret=$?
         if [ "$ret" -eq 0 ]; then
             reformat=1
@@ -508,12 +513,12 @@ menu_filesystems() {
 # shellcheck disable=SC2046
 menu_partitions() {
     if DIALOG --title " Select the disk to partition " \
-        --menu "$MENULABEL" "${MENUSIZE[*]}" $(show_disks); then
+        --menu "$MENULABEL" "${MENUSIZE[@]}" $(show_disks); then
         local device
         device=$(cat "$ANSWER")
 
         if DIALOG --title " Select the software for partitioning " \
-            --menu "$MENULABEL" "${MENUSIZE[*]}" \
+            --menu "$MENULABEL" "${MENUSIZE[@]}" \
             "cfdisk" "Easy to use" \
             "fdisk" "More advanced"; then
             local software
@@ -550,14 +555,14 @@ ${RESET}\n" 23 80; then
 menu_keymap() {
     local _keymaps
     _keymaps="$(find /usr/share/kbd/keymaps/ -type f -iname "*.map.gz" -printf "%f\n" | sed 's|.map.gz||g' | sort)"
-    local _KEYMAPS=
+    local _KEYMAPS=()
 
     for f in ${_keymaps}; do
         #_KEYMAPS="${_KEYMAPS} ${f} -"
         _KEYMAPS+=("${f}" "-")
     done
     while true; do
-        if DIALOG --title " Select your keymap " --menu "$MENULABEL" 14 70 14 "${_KEYMAPS[*]}"; then
+        if DIALOG --title " Select your keymap " --menu "$MENULABEL" 14 70 14 "${_KEYMAPS[@]}"; then
             set_option KEYMAP "$(cat "$ANSWER")"
             loadkeys "$(cat "$ANSWER")"
             KEYBOARD_DONE=1
@@ -591,12 +596,13 @@ menu_locale() {
     done
     clear
     # Sort by ISO-639 language names
-    LOCALES=$(sort -t '|' -k 2 <"$TMPFILE" | xargs | sed -e's/| /|/g')
+    # LOCALES=$(sort -t '|' -k 2 <"$TMPFILE" | xargs | sed -e's/| /|/g')
+    IFS="|" read -r -a LOCALES <<< "$(sort -t '|' -k 2 <"$TMPFILE" | xargs | sed -e's/| /|/g')"
     rm -f "$TMPFILE"
     while true; do
         if (
             IFS="|"
-            DIALOG --title " Select your locale " --menu "$MENULABEL" 18 70 18 "${LOCALES}"
+            DIALOG --title " Select your locale " --menu "$MENULABEL" 18 70 18 "${LOCALES[@]}"
         ); then
             set_option LOCALE "$(cat "$ANSWER")"
             LOCALE_DONE=1
@@ -655,7 +661,7 @@ set_timezone() {
 
 menu_hostname() {
     while true; do
-        if DIALOG --inputbox "Set the machine hostname:" "${INPUTSIZE[*]}"; then
+        if DIALOG --inputbox "Set the machine hostname:" "${INPUTSIZE[@]}"; then
             set_option HOSTNAME "$(cat "$ANSWER")"
             HOSTNAME_DONE=1
             break
@@ -680,7 +686,7 @@ menu_rootpassword() {
         else
             _again=" again"
         fi
-        if DIALOG --insecure --passwordbox "${_desc}${_again}" "${INPUTSIZE[*]}"; then
+        if DIALOG --insecure --passwordbox "${_desc}${_again}" "${INPUTSIZE[@]}"; then
             if [ -z "${_firstpass}" ]; then
                 _firstpass="$(cat "$ANSWER")"
             else
@@ -714,7 +720,7 @@ menu_useraccount() {
     while true; do
         _preset=$(get_option USERLOGIN)
         [ -z "$_preset" ] && _preset="cereus"
-        if DIALOG --inputbox "Enter a primary login name:" "${INPUTSIZE[*]}" "$_preset"; then
+        if DIALOG --inputbox "Enter a primary login name:" "${INPUTSIZE[@]}" "$_preset"; then
             _userlogin="$(cat "$ANSWER")"
             # based on useradd(8) § Caveats
             if [ "${#_userlogin}" -le 32 ] && [[ "${_userlogin}" =~ ^[a-z_][a-z0-9_-]*[$]?$ ]]; then
@@ -735,7 +741,7 @@ menu_useraccount() {
         _preset=$(get_option USERNAME)
         [ -z "$_preset" ] && _preset="Cereus User"
         if DIALOG --inputbox "Enter a display name for login '$(get_option USERLOGIN)' :" \
-            "${INPUTSIZE[*]}" "$_preset"; then
+            "${INPUTSIZE[@]}" "$_preset"; then
             set_option USERNAME "$(cat "$ANSWER")"
             #USERNAME_DONE=1
             break
@@ -750,7 +756,7 @@ menu_useraccount() {
         else
             _again=" again"
         fi
-        if DIALOG --insecure --passwordbox "${_desc}${_again}" "${INPUTSIZE[*]}"; then
+        if DIALOG --insecure --passwordbox "${_desc}${_again}" "${INPUTSIZE[@]}"; then
             if [ -z "${_firstpass}" ]; then
                 _firstpass="$(cat "$ANSWER")"
             else
@@ -816,7 +822,7 @@ menu_bootloader() {
     while true; do
         # shellcheck disable=SC2046
         if DIALOG --title " Select the disk to install the bootloader" \
-            --menu "$MENULABEL" "${MENUSIZE[*]}" $(show_disks) none "Manage bootloader otherwise"; then
+            --menu "$MENULABEL" "${MENUSIZE[@]}" $(show_disks) none "Manage bootloader otherwise"; then
             set_option BOOTLOADER "$(cat "$ANSWER")"
             BOOTLOADER_DONE=1
             break
@@ -826,7 +832,7 @@ menu_bootloader() {
     done
     while true; do
         local ret
-        DIALOG --yesno "Use a graphical terminal for the boot loader?" "${YESNOSIZE[*]}"
+        DIALOG --yesno "Use a graphical terminal for the boot loader?" "${YESNOSIZE[@]}"
         ret=$?
         if [ "$ret" -eq 0 ]; then
             set_option TEXTCONSOLE 0
@@ -853,13 +859,13 @@ set_bootloader() {
     echo "Running grub-install ${grub_args[*]} $dev..." >$LOG
     if ! chroot $TARGETDIR grub-install "${grub_args[*]}" "$dev" >$LOG 2>&1; then
         DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} \
-failed to install GRUB to $dev!\nCheck $LOG for errors." "${MSGBOXSIZE[*]}"
+failed to install GRUB to $dev!\nCheck $LOG for errors." "${MSGBOXSIZE[@]}"
         DIE 1
     fi
     echo "Running grub-mkconfig on $TARGETDIR..." >$LOG
     if ! chroot $TARGETDIR grub-mkconfig -o /boot/grub/grub.cfg >$LOG 2>&1; then
         DIALOG --msgbox "${BOLD}${RED}ERROR${RESET}: \
-failed to run grub-mkconfig!\nCheck $LOG for errors." "${MSGBOXSIZE[*]}"
+failed to run grub-mkconfig!\nCheck $LOG for errors." "${MSGBOXSIZE[@]}"
         DIE 1
     fi
 }
@@ -874,20 +880,20 @@ test_network() {
     rm -f otime
 
     if [ "$status" -eq 0 ]; then
-        DIALOG --msgbox "Network is working properly!" "${MSGBOXSIZE[*]}"
+        DIALOG --msgbox "Network is working properly!" "${MSGBOXSIZE[@]}"
         NETWORK_DONE=1
         return 1
     fi
     if [ "$1" = "nm" ]; then
-        DIALOG --msgbox "Network Manager is enabled but network is inaccessible, please set it up externally with nmcli, nmtui, or the Network Manager tray applet." "${MSGBOXSIZE[*]}"
+        DIALOG --msgbox "Network Manager is enabled but network is inaccessible, please set it up externally with nmcli, nmtui, or the Network Manager tray applet." "${MSGBOXSIZE[@]}"
     else
-        DIALOG --msgbox "Network is inaccessible, please set it up properly." "${MSGBOXSIZE[*]}"
+        DIALOG --msgbox "Network is inaccessible, please set it up properly." "${MSGBOXSIZE[@]}"
     fi
 
     if [ "$1" = "connman" ]; then
-        DIALOG --msgbox "Connman is enabled but network is inaccessible, please set it up externally with connmanctl, connman-ncurses, connman-gtk, or connman-ui tray applet." "${MSGBOXSIZE[*]}"
+        DIALOG --msgbox "Connman is enabled but network is inaccessible, please set it up externally with connmanctl, connman-ncurses, connman-gtk, or connman-ui tray applet." "${MSGBOXSIZE[@]}"
     else
-        DIALOG --msgbox "Network is inaccessible, please set it up properly." "${MSGBOXSIZE[*]}"
+        DIALOG --msgbox "Network is inaccessible, please set it up properly." "${MSGBOXSIZE[@]}"
     fi
 }
 
@@ -904,13 +910,13 @@ configure_wifi() {
     pass="${values[2]}"
 
     if [ -z "$ssid" ]; then
-        DIALOG --msgbox "Invalid SSID." "${MSGBOXSIZE[*]}"
+        DIALOG --msgbox "Invalid SSID." "${MSGBOXSIZE[@]}"
         return 1
     elif [ -z "$enc" ] || [ "$enc" != "wep" ] && [ "$enc" != "wpa" ]; then
-        DIALOG --msgbox "Invalid encryption type (possible values: wep or wpa)." "${MSGBOXSIZE[*]}"
+        DIALOG --msgbox "Invalid encryption type (possible values: wep or wpa)." "${MSGBOXSIZE[@]}"
         return 1
     elif [ -z "$pass" ]; then
-        DIALOG --msgbox "Invalid AP password." "${MSGBOXSIZE[*]}"
+        DIALOG --msgbox "Invalid AP password." "${MSGBOXSIZE[@]}"
     fi
 
     # reset the configuration to the default, if necessary
@@ -941,7 +947,7 @@ EOF
 configure_net() {
     local dev="$1" rval
 
-    DIALOG --yesno "Do you want to use DHCP for $dev?" "${YESNOSIZE[*]}"
+    DIALOG --yesno "Do you want to use DHCP for $dev?" "${YESNOSIZE[@]}"
     rval=$?
     if [ $rval -eq 0 ]; then
         configure_net_dhcp "$dev"
@@ -960,13 +966,13 @@ configure_net_dhcp() {
 
     if ! iface_setup "$dev"; then
         if ! sv restart dhcpcd 2>&1 | tee $LOG |
-            DIALOG --progressbox "Initializing $dev via DHCP..." "${WIDGET_SIZE[*]}"; then
-            DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} failed to run dhcpcd. See $LOG for details." "${MSGBOXSIZE[*]}"
+            DIALOG --progressbox "Initializing $dev via DHCP..." "${WIDGET_SIZE[@]}"; then
+            DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} failed to run dhcpcd. See $LOG for details." "${MSGBOXSIZE[@]}"
             return 1
         fi
         export -f iface_setup
         if ! timeout 10s bash -c "while true; do iface_setup $dev; sleep 0.25; done"; then
-            DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} DHCP request failed for $dev. Check $LOG for errors." "${MSGBOXSIZE[*]}"
+            DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} DHCP request failed for $dev. Check $LOG for errors." "${MSGBOXSIZE[@]}"
             return 1
         fi
     fi
@@ -992,16 +998,16 @@ configure_net_static() {
     dns2=$4
     echo "running: ip link set dev $dev up" >$LOG
     if ! ip link set dev "$dev" up >$LOG 2>&1; then
-        DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} Failed to bring $dev interface." "${MSGBOXSIZE[*]}"
+        DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} Failed to bring $dev interface." "${MSGBOXSIZE[@]}"
         return 1
     fi
     echo "running: ip addr add $ip dev $dev" >$LOG
     if ! ip addr add "$ip" dev "$dev" >$LOG 2>&1; then
-        DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} Failed to set ip to the $dev interface." "${MSGBOXSIZE[*]}"
+        DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} Failed to set ip to the $dev interface." "${MSGBOXSIZE[@]}"
         return 1
     fi
     if ! ip route add default via "$gw" >$LOG 2>&1; then
-        DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} failed to setup your gateway." "${MSGBOXSIZE[*]}"
+        DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} failed to setup your gateway." "${MSGBOXSIZE[@]}"
         return 1
     fi
     echo "nameserver $dns1" >/etc/resolv.conf
@@ -1032,7 +1038,7 @@ menu_network() {
         DEVICES+=("$f" "$addr")
     done
     if ! DIALOG --title " Select the network interface to configure " \
-        --menu "$MENULABEL" "${MENUSIZE[*]}" "${DEVICES[*]}"; then
+        --menu "$MENULABEL" "${MENUSIZE[@]}" "${DEVICES[*]}"; then
         dev=$(cat "$ANSWER")
         if echo "$dev" | grep -E -q "^wl.*" 2>/dev/null; then
             configure_wifi "$dev"
@@ -1090,16 +1096,16 @@ validate_filesystems() {
     done
     if [ -z "$rootfound" ]; then
         DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} \
-the mount point for the root filesystem (/) has not yet been configured." "${MSGBOXSIZE[*]}"
+the mount point for the root filesystem (/) has not yet been configured." "${MSGBOXSIZE[@]}"
         return 1
     elif [ -n "$usrfound" ]; then
         DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} \
-/usr mount point has been configured but is not supported, please remove it to continue." "${MSGBOXSIZE[*]}"
+/usr mount point has been configured but is not supported, please remove it to continue." "${MSGBOXSIZE[@]}"
         return 1
     elif [ -n "$EFI_SYSTEM" ] && [ "$bootdev" != "none" ] && [ -z "$efi_system_partition" ]; then
         DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} \
 The EFI System Partition has not yet been configured, please create it\n
-as FAT32, mountpoint /boot/efi and at least with 100MB of size." "${MSGBOXSIZE[*]}"
+as FAT32, mountpoint /boot/efi and at least with 100MB of size." "${MSGBOXSIZE[@]}"
         return 1
     fi
     FILESYSTEMS_DONE=1
@@ -1124,13 +1130,13 @@ create_filesystems() {
             if [ "$mkfs" -eq 1 ]; then
                 if ! mkswap "$dev" >$LOG 2>&1; then
                     DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} \
-failed to create swap on ${dev}!\ncheck $LOG for errors." "${MSGBOXSIZE[*]}"
+failed to create swap on ${dev}!\ncheck $LOG for errors." "${MSGBOXSIZE[@]}"
                     DIE 1
                 fi
             fi
             if ! swapon "$dev" >$LOG 2>&1; then
                 DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} \
-failed to activate swap on $dev!\ncheck $LOG for errors." "${MSGBOXSIZE[*]}"
+failed to activate swap on $dev!\ncheck $LOG for errors." "${MSGBOXSIZE[@]}"
                 DIE 1
             fi
             # Add entry for target fstab
@@ -1177,7 +1183,7 @@ failed to activate swap on $dev!\ncheck $LOG for errors." "${MSGBOXSIZE[*]}"
             rv=$?
             if [ $rv -ne 0 ]; then
                 DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} \
-failed to create filesystem $fstype on $dev!\ncheck $LOG for errors." "${MSGBOXSIZE[*]}"
+failed to create filesystem $fstype on $dev!\ncheck $LOG for errors." "${MSGBOXSIZE[@]}"
                 DIE 1
             fi
         fi
@@ -1187,7 +1193,7 @@ failed to create filesystem $fstype on $dev!\ncheck $LOG for errors." "${MSGBOXS
         echo "Mounting $dev on $mntpt ($fstype)..." >$LOG
         if ! mount -t "$fstype" "$dev" $TARGETDIR >$LOG 2>&1; then
             DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} \
-failed to mount $dev on ${mntpt}! check $LOG for errors." "${MSGBOXSIZE[*]}"
+failed to mount $dev on ${mntpt}! check $LOG for errors." "${MSGBOXSIZE[@]}"
             DIE 1
         fi
         # Add entry to target fstab
@@ -1214,7 +1220,7 @@ failed to mount $dev on ${mntpt}! check $LOG for errors." "${MSGBOXSIZE[*]}"
         echo "Mounting $dev on $mntpt ($fstype)..." >$LOG
         if ! mount -t "$fstype" "$dev" "${TARGETDIR}${mntpt}" >$LOG 2>&1; then
             DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} \
-failed to mount $dev on $mntpt! check $LOG for errors." "${MSGBOXSIZE[*]}"
+failed to mount $dev on $mntpt! check $LOG for errors." "${MSGBOXSIZE[@]}"
             DIE
         fi
         # Add entry to target fstab
@@ -1374,11 +1380,11 @@ menu_install() {
 
     if [ -z "$ROOTPASSWORD_DONE" ]; then
         DIALOG --msgbox "${BOLD}The root password has not been configured, \
-please do so before starting the installation.${RESET}" "${MSGBOXSIZE[*]}"
+please do so before starting the installation.${RESET}" "${MSGBOXSIZE[@]}"
         return 1
     elif [ -z "$BOOTLOADER_DONE" ]; then
         DIALOG --msgbox "${BOLD}The disk to install the bootloader has not been \
-configured, please do so before starting the installation.${RESET}" "${MSGBOXSIZE[*]}"
+configured, please do so before starting the installation.${RESET}" "${MSGBOXSIZE[@]}"
         return 1
     fi
 
@@ -1388,7 +1394,7 @@ configured, please do so before starting the installation.${RESET}" "${MSGBOXSIZ
 
     if [ -z "$FILESYSTEMS_DONE" ]; then
         DIALOG --msgbox "${BOLD}Required filesystems were not configured, \
-please do so before starting the installation.${RESET}" "${MSGBOXSIZE[*]}"
+please do so before starting the installation.${RESET}" "${MSGBOXSIZE[@]}"
         return 1
     fi
 
@@ -1618,7 +1624,7 @@ ${BOLD}Do you want to continue?${RESET}" 20 80 || return
 
     # installed successfully.
     if DIALOG --yesno "${BOLD}Cereus Linux has been installed successfully!${RESET}\n
-Do you want to reboot the system?" "${YESNOSIZE[*]}"; then
+Do you want to reboot the system?" "${YESNOSIZE[@]}"; then
         shutdown -r now
     else
         return
@@ -1725,7 +1731,7 @@ menu() {
     "Filesystems") menu_filesystems && [ -n "$FILESYSTEMS_DONE" ] && DEFITEM="Install" ;;
     "Install") menu_install ;;
     "Exit") DIE ;;
-    *) DIALOG --yesno "Abort Installation?" "${YESNOSIZE[*]}" && DIE ;;
+    *) DIALOG --yesno "Abort Installation?" "${YESNOSIZE[@]}" && DIE ;;
     esac
 }
 
