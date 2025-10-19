@@ -102,7 +102,7 @@ WIDGET_SIZE="10 70"
 DIALOG() {
     rm -f "$ANSWER"
     dialog --colors --keep-tite --no-shadow --no-mouse \
-        --backtitle "${BOLD}${WHITE}Cereus Linux installation -- https://cereuslinuxproject.github.io (@@MKLIVE_VERSION@@)${RESET}" \
+        --backtitle "${BOLD}${WHITE}Cereus Linux installation -- https://cereus-linux.codeberg.page (@@MKLIVE_VERSION@@)${RESET}" \
         --cancel-label "Back" --aspect 20 "$@" 2>"$ANSWER"
     return $?
 }
@@ -110,7 +110,7 @@ DIALOG() {
 INFOBOX() {
     # Note: dialog --infobox and --keep-tite don't work together
     dialog --colors --no-shadow --no-mouse \
-        --backtitle "${BOLD}${WHITE}Cereus Linux installation -- https://cereuslinuxproject.github.io (@@MKLIVE_VERSION@@)${RESET}" \
+        --backtitle "${BOLD}${WHITE}Cereus Linux installation -- https://cereus-linux.codeberg.page (@@MKLIVE_VERSION@@)${RESET}" \
         --title "${TITLE}" --aspect 20 --infobox "$@"
 }
 
@@ -1756,7 +1756,7 @@ Welcome to the Cereus Linux installation. A simple and minimal \
 Linux distribution based on Void Linux with the purpose to provide \
 an user friendly experience to adapt on Void's ecosystem. \n\n
 The installation should be pretty straightforward. If you are in trouble \
-please create an issue at ${BOLD}https://codeberg.org/cereus-linux/mklive${RESET}.\n\n
+please create an issue at ${BOLD}https://codeberg.org/cereus-linux/cereus-mklive${RESET}.\n\n
 Also, we recommend to read the official Void documentation: ${BOLD}https://www.voidlinux.org${RESET}\n\n" 16 80
 
 while true; do
