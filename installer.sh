@@ -1462,8 +1462,6 @@ ${BOLD}Do you want to continue?${RESET}" 20 80 || return
             xbps-remove -r $TARGETDIR -Ry "$pkg" >>$LOG 2>&1
         done
 
-        xbps-remove -r $TARGETDIR -Ry "${TO_REMOVE[*]}" >>$LOG 2>&1
-
         # Remove Calamares
         if [ -f $TARGETDIR/usr/bin/calamares ]; then
             xbps-remove -r ${TARGETDIR} -Ry calamares-cereus >>$LOG 2>&1
