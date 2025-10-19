@@ -1566,7 +1566,7 @@ ${BOLD}Do you want to continue?${RESET}" 20 80 || return
         unset USERLOGIN
     fi
 
-    if [ -f $TARGETDIR/usr/bin/doas ]; then
+    if [ -x $TARGETDIR/usr/bin/doas ]; then
         USERLOGIN="$(get_option USERLOGIN)"
 
         if get_option USERGROUPS | grep -w wheel && [ -n "$USERLOGIN" ]; then
