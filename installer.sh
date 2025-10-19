@@ -597,7 +597,7 @@ menu_locale() {
     clear
     # Sort by ISO-639 language names
     # LOCALES=$(sort -t '|' -k 2 <"$TMPFILE" | xargs | sed -e's/| /|/g')
-    IFS="|" read -r -a LOCALES <<< "$(sort -t '|' -k 2 <"$TMPFILE" | xargs | sed -e's/| /|/g')"
+    IFS="|" read -r -a LOCALES <<<"$(sort -t '|' -k 2 <"$TMPFILE" | xargs | sed -e's/| /|/g')"
     rm -f "$TMPFILE"
     while true; do
         if (
@@ -855,9 +855,11 @@ set_bootloader() {
     # Check if it's an EFI system via efivars module.
     if [ -n "$EFI_SYSTEM" ]; then
         grub_args=(--target="$EFI_TARGET" --efi-directory=/boot/efi --bootloader-id=cereus --recheck)
+    else
+        grub_args=("$dev")
     fi
-    echo "Running grub-install ${grub_args[*]} $dev..." >$LOG
-    if ! chroot $TARGETDIR grub-install "${grub_args[*]}" "$dev" >$LOG 2>&1; then
+    echo "Running grub-install ${grub_args[*]}..." >$LOG
+    if ! chroot $TARGETDIR grub-install "${grub_args[@]}" >$LOG 2>&1; then
         DIALOG --msgbox "${BOLD}${RED}ERROR:${RESET} \
 failed to install GRUB to $dev!\nCheck $LOG for errors." "${MSGBOXSIZE[@]}"
         DIE 1
@@ -1038,7 +1040,7 @@ menu_network() {
         DEVICES+=("$f" "$addr")
     done
     if ! DIALOG --title " Select the network interface to configure " \
-        --menu "$MENULABEL" "${MENUSIZE[@]}" "${DEVICES[*]}"; then
+        --menu "$MENULABEL" "${MENUSIZE[@]}" "${DEVICES[@]}"; then
         dev=$(cat "$ANSWER")
         if echo "$dev" | grep -E -q "^wl.*" 2>/dev/null; then
             configure_wifi "$dev"
@@ -1299,12 +1301,12 @@ install_packages() {
     if [ "$(get_option BOOTLOADER)" != none ]; then
         if [ -n "$EFI_SYSTEM" ]; then
             if [ "$EFI_FW_BITS" -eq 32 ]; then
-                _grub="grub-i386-efi"
+                _grub="grub-cereus-i386-efi"
             else
-                _grub="grub-x86_64-efi"
+                _grub="grub-cereus-x86_64-efi"
             fi
         else
-            _grub="grub"
+            _grub="grub-cereus"
         fi
     fi
 
