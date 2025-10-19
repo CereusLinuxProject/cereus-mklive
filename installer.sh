@@ -1354,12 +1354,13 @@ menu_services() {
             fi
         done < <(find $TARGETDIR/etc/sv -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | grep -Ev "$sv_ignore" | sort -u)
         # shellcheck disable=SC2086
-        if ! DIALOG --no-tags --checklist "Select services to enable:" 20 60 18 ${_checklist}; then
+        if DIALOG --no-tags --checklist "Select services to enable:" 20 60 18 ${_checklist}; then
             comm -13 "$TARGET_SERVICES" <(<"$ANSWER" tr ' ' '\n') | while read -r sv; do
-                enable_service "$sv"
+                enable_service "$sv" && echo "enabling service: $sv" >$LOG
             done
             comm -23 "$TARGET_SERVICES" <(<"$ANSWER" tr ' ' '\n') | while read -r sv; do
-                disable_service "$sv"
+                disable_service "$sv" && echo "disabling service: $sv" >$LOG
+
             done
             break
         else
