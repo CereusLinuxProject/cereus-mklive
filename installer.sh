@@ -1282,10 +1282,10 @@ copy_rootfs() {
     local tar_in=("--create" "--one-file-system" "--xattrs")
     TITLE="Check $LOG for details ..."
     INFOBOX "Counting files, please be patient ..." 4 60
-    copy_total=$(tar "${tar_in[*]}" -v -f /dev/null / 2>/dev/null | wc -l)
+    copy_total=$(tar "${tar_in[@]}" -v -f /dev/null / 2>/dev/null | wc -l)
     export copy_total copy_count=0 copy_progress=
     clear
-    if ! tar "${tar_in[*]}" -f - / 2>/dev/null |
+    if ! tar "${tar_in[@]}" -f - / 2>/dev/null |
         tar --extract --xattrs --xattrs-include='*' --preserve-permissions -v -f - -C $TARGETDIR |
         log_and_count |
         DIALOG --title "${TITLE}" \
