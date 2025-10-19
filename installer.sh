@@ -1482,14 +1482,6 @@ ${BOLD}Do you want to continue?${RESET}" 20 80 || return
 
         # LightDM tweaks
         if [ -f $TARGETDIR/etc/lightdm/lightdm.conf ]; then
-
-            # If emptty is being used for autologin, remove it from target system
-            if [ -f $TARGETDIR/usr/bin/emptty ]; then
-                rm $TARGETDIR/etc/runit/runsvdir/default/emptty -v >>$LOG 2>&1
-                rm -r $TARGETDIR/etc/emptty
-                xbps-remove -r $TARGETDIR -Ry emptty >>$LOG 2>&1
-            fi
-
             # Enable LightDM service if not enabled already
             ln -sf /etc/sv/lightdm $TARGETDIR/etc/runit/runsvdir/default/lightdm
         fi
