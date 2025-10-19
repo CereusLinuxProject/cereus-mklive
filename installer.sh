@@ -1329,7 +1329,7 @@ install_packages() {
             --programbox 24 80; then
         DIE 1
     fi
-    xbps-reconfigure -r $TARGETDIR -f base-files >/dev/null 2>&1
+    xbps-reconfigure -r $TARGETDIR -f base-files-cereus >/dev/null 2>&1
     if ! stdbuf -oL chroot $TARGETDIR xbps-reconfigure -a 2>&1 |
         DIALOG --title "Configuring base system packages..." --programbox 24 80; then
         DIE 1
